@@ -2,7 +2,7 @@
 .env
 .env.*
 !.env.example
-database
+/database
 
 # Monorepo Build and Dependency Outputs
 backend/target/

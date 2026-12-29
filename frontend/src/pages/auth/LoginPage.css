@@ -1,0 +1,143 @@
+/* Scoped styles for LoginPage (/login) only */
+
+.mediloop-login-page {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #000;
+  min-height: 100dvh;
+  color: #F5C542;
+}
+
+.mediloop-login-page .shutter {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 250vmax;
+  height: 250vmax;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 50%;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle closest-side,
+    transparent 30%,
+    rgba(212,160,23,.35) 45%,
+    rgba(245,197,66,.75) 62%,
+    rgba(212,160,23,.3) 80%,
+    transparent 100%);
+  animation: close 4s ease-in-out infinite;
+}
+
+@keyframes close {
+  0%   { transform: translate(-50%, -50%) scale(1);   opacity: 0; }
+  20%  { opacity: 1; }
+  70%  { opacity: .8; }
+  100% { transform: translate(-50%, -50%) scale(.15); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mediloop-login-page .shutter {
+    animation: none;
+    opacity: .35;
+    transform: translate(-50%, -50%) scale(.6);
+  }
+}
+
+/* Title */
+.mediloop-login-title {
+  color: #F5C542;
+  text-shadow: 0 0 18px #D4A017;
+}
+
+/* Portal selector wrapper & tabs */
+.mediloop-login-tabs {
+  background: rgba(0, 0, 0, 0.82);
+  border: 1px solid #5A4719;
+}
+
+.mediloop-login-tab-active {
+  background-color: #F5C542;
+  color: #000000;
+}
+
+.mediloop-login-tab-inactive {
+  background-color: transparent;
+  color: #F5C542;
+}
+
+.mediloop-login-tab-inactive:hover {
+  color: #F5D46B;
+}
+
+/* Card */
+.mediloop-login-card {
+  background: rgba(0, 0, 0, 0.92);
+  border: 1px solid #5A4719;
+  color: #F5C542;
+}
+
+.mediloop-login-card h2,
+.mediloop-login-card p,
+.mediloop-login-card label,
+.mediloop-login-card a,
+.mediloop-login-card .label {
+  color: #F5C542;
+}
+
+.mediloop-login-divider {
+  border-color: #5A4719;
+}
+
+/* Inputs + Autofill prevention */
+.mediloop-login-input {
+  background-color: #0D0B06;
+  border: 1px solid #6B5520;
+  color: #F5D46B;
+}
+
+.mediloop-login-input::placeholder {
+  color: rgba(245, 212, 107, 0.5);
+}
+
+.mediloop-login-input:-webkit-autofill,
+.mediloop-login-input:-webkit-autofill:hover,
+.mediloop-login-input:-webkit-autofill:focus,
+.mediloop-login-input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #0D0B06 inset !important;
+  -webkit-text-fill-color: #F5D46B !important;
+  caret-color: #F5D46B;
+  border-color: #6B5520;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+/* Submit button */
+.mediloop-login-submit {
+  background-color: #F5C542;
+  color: #000000;
+  box-shadow: 0 0 22px rgba(212, 160, 23, 0.53);
+}
+
+.mediloop-login-submit:hover:not(:disabled) {
+  background-color: #F5D46B;
+  color: #000000;
+}
+
+/* Keyboard focus outlines in gold */
+.mediloop-login-page button:focus-visible,
+.mediloop-login-page a:focus-visible,
+.mediloop-login-page input:focus-visible {
+  outline: 2px solid #F5C542;
+  outline-offset: 2px;
+}
+
+/* Override Footer inside login page only so no white/cream strip appears */
+.mediloop-login-page footer {
+  background-color: transparent !important;
+  border-color: #5A4719 !important;
+  color: #F5C542 !important;
+}
+
+.mediloop-login-page footer * {
+  color: #F5C542 !important;
+}

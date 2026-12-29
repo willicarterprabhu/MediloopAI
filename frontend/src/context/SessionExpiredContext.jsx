@@ -133,15 +133,15 @@ function SessionExpiredModal({ onDismiss, hasPendingCart, portal = 'CUSTOMER' })
       <div
         className="relative w-full max-w-md rounded-2xl shadow-2xl overflow-hidden"
         style={{
-          background: 'linear-gradient(135deg, #fff 0%, #f0f9ff 100%)',
-          border: '1.5px solid #bfdbfe',
+          background: '#0A0905',
+          border: '1px solid #5A4719',
         }}
       >
         {/* Top accent bar */}
         <div
           style={{
             height: '4px',
-            background: 'linear-gradient(90deg, #6366f1 0%, #0ea5e9 50%, #10b981 100%)',
+            background: '#F5C542',
           }}
         />
 
@@ -149,7 +149,7 @@ function SessionExpiredModal({ onDismiss, hasPendingCart, portal = 'CUSTOMER' })
         <button
           onClick={onDismiss}
           aria-label="Dismiss session expired notification"
-          className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
+          className="absolute top-4 right-4 text-[#B5A77E] hover:text-[#F5C542] transition-colors"
           style={{ background: 'none', border: 'none', cursor: 'pointer' }}
         >
           <X size={20} />
@@ -162,17 +162,17 @@ function SessionExpiredModal({ onDismiss, hasPendingCart, portal = 'CUSTOMER' })
             style={{
               width: 64,
               height: 64,
-              background: 'linear-gradient(135deg, #6366f1 0%, #0ea5e9 100%)',
-              boxShadow: '0 8px 24px rgba(99,102,241,0.3)',
+              background: '#1A1508',
+              border: '1px solid #5A4719',
             }}
           >
-            <LogIn size={30} color="#fff" strokeWidth={2.2} />
+            <LogIn size={30} color="#F5C542" strokeWidth={2.2} />
           </div>
 
           {/* Heading */}
           <h2
             id="session-expired-title"
-            className="text-center font-extrabold text-gray-900 mb-2"
+            className="text-center font-extrabold text-[#F5C542] mb-2"
             style={{ fontSize: '1.25rem', lineHeight: '1.4' }}
           >
             Your session has expired
@@ -181,7 +181,7 @@ function SessionExpiredModal({ onDismiss, hasPendingCart, portal = 'CUSTOMER' })
           {/* Description */}
           <p
             id="session-expired-desc"
-            className="text-center text-gray-500 mb-1"
+            className="text-center text-[#EADFBE] mb-1"
             style={{ fontSize: '0.9rem', lineHeight: '1.55' }}
           >
             Please log in again to purchase medicines.
@@ -191,10 +191,10 @@ function SessionExpiredModal({ onDismiss, hasPendingCart, portal = 'CUSTOMER' })
           {hasPendingCart && (
             <div
               className="flex items-center gap-2 rounded-xl px-4 py-3 mt-4 mb-1"
-              style={{ background: '#ecfdf5', border: '1px solid #a7f3d0' }}
+              style={{ background: '#092616', border: '1px solid #166534' }}
             >
-              <ShoppingBag size={16} color="#059669" strokeWidth={2} />
-              <p style={{ fontSize: '0.8rem', color: '#065f46', fontWeight: 600, margin: 0 }}>
+              <ShoppingBag size={16} color="#6EE7B7" strokeWidth={2} />
+              <p style={{ fontSize: '0.8rem', color: '#6EE7B7', fontWeight: 600, margin: 0 }}>
                 Your cart has been saved. Sign in to continue your order.
               </p>
             </div>
@@ -217,9 +217,8 @@ function SessionExpiredModal({ onDismiss, hasPendingCart, portal = 'CUSTOMER' })
               cursor: 'pointer',
               fontWeight: 700,
               fontSize: '0.95rem',
-              color: '#fff',
-              background: 'linear-gradient(135deg, #6366f1 0%, #0ea5e9 100%)',
-              boxShadow: '0 4px 16px rgba(99,102,241,0.35)',
+              color: '#000000',
+              background: '#F5C542',
               transition: 'opacity 0.15s',
             }}
             onMouseEnter={e => (e.currentTarget.style.opacity = '0.88')}
@@ -232,7 +231,7 @@ function SessionExpiredModal({ onDismiss, hasPendingCart, portal = 'CUSTOMER' })
           {/* Dismissal hint */}
           <p
             className="text-center mt-4"
-            style={{ fontSize: '0.75rem', color: '#9ca3af' }}
+            style={{ fontSize: '0.75rem', color: '#B5A77E' }}
           >
             Your account data and order history are safe in our database.
           </p>

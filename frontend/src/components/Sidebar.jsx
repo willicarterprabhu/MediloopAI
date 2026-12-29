@@ -37,7 +37,7 @@ function NavItem({ to, Icon, label }) {
       className={({ isActive }) =>
         `flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors
          ${isActive
-           ? 'bg-primary text-white'
+           ? 'bg-primary text-black font-semibold'
            : 'text-muted hover:bg-primary-light hover:text-primary'
          }`
       }
@@ -58,7 +58,7 @@ export default function Sidebar({ open, onClose }) {
       {/* Overlay (mobile) */}
       {open && (
         <div
-          className="fixed inset-0 z-30 bg-black/20 md:hidden"
+          className="fixed inset-0 z-30 bg-black/60 md:hidden"
           onClick={onClose}
           aria-hidden="true"
         />
@@ -66,7 +66,7 @@ export default function Sidebar({ open, onClose }) {
 
       <aside
         className={`
-          fixed top-14 left-0 h-[calc(100vh-3.5rem)] z-40 w-56 bg-card border-r border-border flex flex-col py-5 px-3 gap-1
+          fixed top-14 left-0 h-[calc(100vh-3.5rem)] z-40 w-56 bg-black border-r border-border flex flex-col py-5 px-3 gap-1
           transition-transform duration-200
           md:translate-x-0 md:static md:h-auto md:z-auto
           ${open ? 'translate-x-0' : '-translate-x-full'}

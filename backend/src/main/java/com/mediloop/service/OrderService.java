@@ -91,7 +91,12 @@ public class OrderService {
         order.setAddress(request.getAddress() != null && !request.getAddress().trim().isEmpty() ? request.getAddress().trim() : "Doorstep Delivery");
         order.setCity(request.getCity() != null && !request.getCity().trim().isEmpty() ? request.getCity().trim() : "Chennai");
         order.setPincode(request.getPincode() != null && !request.getPincode().trim().isEmpty() ? request.getPincode().trim() : "600001");
-        order.setPaymentMethod(request.getPaymentMethod() != null ? request.getPaymentMethod() : "COD");
+        String requestedPaymentMethod = request.getPaymentMethod() != null ? request.getPaymentMethod().trim() : "COD";
+        if ("CARD".equalsIgnoreCase(requestedPaymentMethod)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Card payments are temporarily unavailable pending gateway integration. Please use UPI, Net Banking, or Cash on Delivery.");
+        }
+        order.setPaymentMethod(requestedPaymentMethod);
         order.setSelectedProvider(request.getSelectedProvider() != null ? request.getSelectedProvider() : "Tata 1mg");
         order.setIdempotencyKey(request.getIdempotencyKey());
         if ("UPI".equalsIgnoreCase(order.getPaymentMethod())) {

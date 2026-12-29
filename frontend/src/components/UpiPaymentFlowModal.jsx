@@ -128,7 +128,7 @@ export default function UpiPaymentFlowModal({
           <button
             type="button"
             onClick={handleUserCancel}
-            className="p-1 rounded-lg text-muted hover:text-text hover:bg-neutral-100 transition-colors"
+            className="p-1 rounded-lg text-muted hover:text-text hover:bg-primary-light transition-colors"
             title="Cancel Payment"
           >
             <X size={18} />
@@ -207,13 +207,13 @@ export default function UpiPaymentFlowModal({
                     <AlertCircle size={15} className="text-amber-700 shrink-0" />
                     <span>No Compatible UPI Application Opened</span>
                   </div>
-                  <p className="text-[11px] text-amber-800 leading-relaxed">
+                  <p className="text-[11px] text-amber-300 leading-relaxed">
                     No compatible UPI application was found on this device, or the browser blocked the intent. Your order and payment remain safely in <strong>Pending</strong> state.
                   </p>
                   <button
                     type="button"
                     onClick={() => handleLaunchNativeChooser(true)}
-                    className="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-900 font-semibold text-[11px] hover:bg-amber-100 transition-colors"
+                    className="px-2.5 py-1.5 rounded-lg bg-[#0D0B06] border border-amber-700/60 text-amber-300 font-semibold text-[11px] hover:bg-amber-950/60 transition-colors"
                   >
                     Retry UPI App Chooser
                   </button>
@@ -223,12 +223,12 @@ export default function UpiPaymentFlowModal({
           ) : (
             /* Non-Android / Desktop Browser Guidance */
             <div className="space-y-3">
-              <div className="p-4 bg-amber-50/80 rounded-xl border border-amber-200 text-xs text-amber-900 space-y-2">
+              <div className="p-4 bg-amber-950/50 rounded-xl border border-amber-700/60 text-xs text-amber-200 space-y-2">
                 <div className="flex items-center gap-1.5 font-bold">
-                  <AlertCircle size={16} className="text-amber-700 shrink-0" />
+                  <AlertCircle size={16} className="text-amber-400 shrink-0" />
                   <span>Android Device Required for Native UPI App Chooser</span>
                 </div>
-                <p className="text-[11px] text-amber-800 leading-relaxed">
+                <p className="text-[11px] text-amber-300 leading-relaxed">
                   A desktop browser cannot enumerate or launch installed Android UPI applications directly. Open this checkout on an Android mobile device to launch the native UPI app chooser, or copy the backend-generated UPI payment link below. Your order remains in <strong>Payment Pending</strong> state.
                 </p>
               </div>
@@ -262,7 +262,7 @@ export default function UpiPaymentFlowModal({
               value={userUtr}
               onChange={e => setUserUtr(e.target.value.replace(/[^a-zA-Z0-9]/g, ''))}
               placeholder="e.g. 421100987654 (from your UPI receipt)"
-              className="w-full px-3 py-2 text-xs border border-border rounded-xl bg-white focus:outline-none focus:ring-1 focus:ring-primary font-mono"
+              className="w-full px-3 py-2 text-xs border border-[#6B5520] rounded-xl bg-[#0D0B06] text-[#F5D46B] placeholder-[#B5A77E] focus:outline-none focus:ring-1 focus:ring-primary font-mono"
             />
             <p className="text-[10px] text-muted">
               MediLoop AI verifies the received amount against the backend order total before confirming your order.
@@ -270,7 +270,7 @@ export default function UpiPaymentFlowModal({
           </div>
 
           {/* Security Notice */}
-          <div className="flex items-start gap-2 p-3 bg-neutral-50 rounded-xl border border-neutral-200 text-[11px] text-neutral-600">
+          <div className="flex items-start gap-2 p-3 bg-cream rounded-xl border border-border text-[11px] text-muted">
             <Shield size={15} className="text-primary shrink-0 mt-0.5" />
             <span>
               <strong>Security Guarantee:</strong> MediLoop AI never requests or stores your UPI PIN. You authorize transactions exclusively inside your chosen UPI application.

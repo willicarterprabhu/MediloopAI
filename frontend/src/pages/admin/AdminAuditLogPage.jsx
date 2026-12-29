@@ -110,7 +110,7 @@ export default function AdminAuditLogPage() {
                   key={role}
                   onClick={() => setRoleFilter(role)}
                   className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${roleFilter === role
-                    ? 'bg-primary text-white shadow-sm'
+                    ? 'bg-primary text-black font-semibold shadow-sm'
                     : 'bg-surface-alt text-muted hover:text-text'
                     }`}
                 >

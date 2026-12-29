@@ -94,7 +94,7 @@ export default function AdminUsersPage() {
                 key={st}
                 onClick={() => setStatusFilter(st)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${statusFilter === st
-                  ? 'bg-primary text-white shadow-sm'
+                  ? 'bg-primary text-black font-semibold shadow-sm'
                   : 'bg-surface-alt text-muted hover:text-text'
                   }`}
               >

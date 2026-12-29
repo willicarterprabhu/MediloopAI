@@ -67,7 +67,7 @@ export default function NetBankingSandboxModal({
             type="button"
             onClick={() => onCancel?.({ transactionReference: txnRef, outcome: 'CANCELLED', amount: Number(amount) })}
             disabled={isVerifying}
-            className="p-1 rounded-lg text-muted hover:text-text hover:bg-neutral-100 transition-colors"
+            className="p-1 rounded-lg text-muted hover:text-text hover:bg-primary-light transition-colors"
             title="Cancel Transaction"
           >
             <X size={18} />
@@ -83,7 +83,7 @@ export default function NetBankingSandboxModal({
           <div className="text-right">
             <p className="text-[11px] text-muted">Banking Institution</p>
             <p className="text-xs font-bold text-text">{bankName}</p>
-            <span className="inline-block mt-0.5 text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">
+            <span className="inline-block mt-0.5 text-[10px] px-2 py-0.5 rounded-full bg-amber-950/70 text-amber-300 border border-amber-700/60 font-semibold">
               SANDBOX MODE
             </span>
           </div>
@@ -91,8 +91,8 @@ export default function NetBankingSandboxModal({
 
         {/* Sandbox Simulation Controls */}
         <div className="p-6 space-y-4">
-          <div className="p-3.5 bg-blue-50/80 rounded-xl border border-blue-200 text-xs text-blue-900 flex items-start gap-2.5">
-            <ShieldCheck size={17} className="text-blue-700 shrink-0 mt-0.5" />
+          <div className="p-3.5 bg-blue-950/60 rounded-xl border border-blue-700/60 text-xs text-blue-200 flex items-start gap-2.5">
+            <ShieldCheck size={17} className="text-blue-400 shrink-0 mt-0.5" />
             <p className="text-[11px] leading-relaxed">
               <strong>Official Sandbox Environment:</strong> MediLoop AI never collects or stores real banking User IDs, passwords, or OTPs. Select a sandbox outcome below to simulate the bank&apos;s response and return to MediLoop AI for server-side verification.
             </p>
@@ -102,11 +102,11 @@ export default function NetBankingSandboxModal({
             <p className="text-xs font-bold text-text">Simulate Bank Authentication Outcome:</p>
             <div className="space-y-2 text-xs">
               {[
-                { id: 'SUCCESS', label: 'Approve Payment (Simulated Bank Success)', icon: CheckCircle2, color: 'text-emerald-700' },
-                { id: 'FAILED', label: 'Failed Authentication', icon: XCircle, color: 'text-rose-700' },
-                { id: 'INVALID_OTP', label: 'Incorrect OTP', icon: AlertTriangle, color: 'text-amber-700' },
-                { id: 'TIMEOUT', label: 'Transaction Timeout', icon: Clock, color: 'text-amber-700' },
-                { id: 'CANCELLED', label: 'Cancel Transaction', icon: XCircle, color: 'text-neutral-600' },
+                { id: 'SUCCESS', label: 'Approve Payment (Simulated Bank Success)', icon: CheckCircle2, color: 'text-emerald-400' },
+                { id: 'FAILED', label: 'Failed Authentication', icon: XCircle, color: 'text-rose-400' },
+                { id: 'INVALID_OTP', label: 'Incorrect OTP', icon: AlertTriangle, color: 'text-amber-400' },
+                { id: 'TIMEOUT', label: 'Transaction Timeout', icon: Clock, color: 'text-amber-400' },
+                { id: 'CANCELLED', label: 'Cancel Transaction', icon: XCircle, color: 'text-muted' },
               ].map((opt) => {
                 const Icon = opt.icon;
                 return (
@@ -115,7 +115,7 @@ export default function NetBankingSandboxModal({
                     className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
                       selectedOutcome === opt.id
                         ? 'border-primary bg-primary-light/60 ring-1 ring-primary'
-                        : 'border-border bg-white hover:border-primary/40'
+                        : 'border-border bg-[#0D0B06] hover:border-primary/40'
                     }`}
                   >
                     <input

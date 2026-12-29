@@ -6,8 +6,8 @@
   html {
     font-family: 'DM Sans', Inter, system-ui, sans-serif;
     font-size: 16px;
-    color: #22302a;
-    background-color: #faf7f0;
+    color: #EADFBE;
+    background-color: #000000;
   }
 
   * {
@@ -15,7 +15,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid #3f7d58;
+    outline: 2px solid #F5C542;
     outline-offset: 2px;
     border-radius: 4px;
   }
@@ -23,27 +23,36 @@
   input, select, textarea {
     font-family: inherit;
   }
+
+  :where(input, textarea, select):not(.mediloop-login-page *):not([class*="bg-[#0D0B06]"]) {
+    color: #000000;
+  }
+
+  :where(input, textarea):not(.mediloop-login-page *):not([class*="bg-[#0D0B06]"])::placeholder {
+    color: #000000;
+    opacity: 1;
+  }
 }
 
 @layer components {
   .btn-primary {
-    @apply bg-primary text-white font-semibold px-5 py-2.5 rounded-xl hover:bg-green-800 focus-visible:outline-2 transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply bg-[#F5C542] text-black font-semibold px-5 py-2.5 rounded-xl hover:bg-[#F5D46B] focus-visible:outline-2 transition-colors duration-150 disabled:bg-[#8A7432] disabled:text-black disabled:opacity-100 disabled:cursor-not-allowed;
   }
 
   .btn-secondary {
-    @apply bg-primary-light text-primary font-semibold px-5 py-2.5 rounded-xl hover:bg-green-100 focus-visible:outline-2 transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply bg-[#1A1508] text-[#F5C542] border border-[#5A4719] font-semibold px-5 py-2.5 rounded-xl hover:bg-[#261E0B] focus-visible:outline-2 transition-colors duration-150 disabled:bg-[#8A7432] disabled:text-black disabled:opacity-100 disabled:cursor-not-allowed;
   }
 
   .btn-outline {
-    @apply border border-border text-text font-medium px-5 py-2.5 rounded-xl hover:bg-cream focus-visible:outline-2 transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply border border-[#5A4719] text-[#EADFBE] font-medium px-5 py-2.5 rounded-xl hover:bg-[#1A1508] focus-visible:outline-2 transition-colors duration-150 disabled:bg-[#8A7432] disabled:text-black disabled:opacity-100 disabled:cursor-not-allowed;
   }
 
   .btn-danger {
-    @apply bg-red-600 text-white font-semibold px-5 py-2.5 rounded-xl hover:bg-red-700 focus-visible:outline-2 transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply bg-red-700 text-white font-semibold px-5 py-2.5 rounded-xl hover:bg-red-800 focus-visible:outline-2 transition-colors duration-150 disabled:bg-[#8A7432] disabled:text-black disabled:opacity-100 disabled:cursor-not-allowed;
   }
 
   .card {
-    @apply bg-card rounded-card border border-border shadow-sm p-5;
+    @apply bg-[#0A0905] rounded-card border border-[#5A4719] shadow-sm p-5 text-[#EADFBE];
   }
 
   .badge-green {
@@ -67,23 +76,23 @@
   }
 
   .input-field {
-    @apply w-full border border-border rounded-xl px-4 py-2.5 text-text bg-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-shadow placeholder-muted;
+    @apply w-full border border-[#6B5520] rounded-xl px-4 py-2.5 text-[#F5D46B] bg-[#0D0B06] focus:outline-none focus:ring-2 focus:ring-[#F5C542] focus:border-transparent transition-shadow placeholder-[#B5A77E];
   }
 
   .label {
-    @apply block text-sm font-medium text-text mb-1;
+    @apply block text-sm font-medium text-[#EADFBE] mb-1;
   }
 
   .page-title {
-    @apply text-2xl font-bold text-text mb-6;
+    @apply text-2xl font-bold text-[#F5C542] mb-6;
   }
 
   .section-title {
-    @apply text-lg font-semibold text-text mb-3;
+    @apply text-lg font-semibold text-[#F5C542] mb-3;
   }
 
   .toast {
-    @apply fixed top-4 right-4 z-50 bg-card border-l-4 border-primary shadow-lg rounded-card px-5 py-4 max-w-sm w-full;
+    @apply fixed top-4 right-4 z-50 bg-[#0A0905] text-[#EADFBE] border border-[#5A4719] border-l-4 border-l-[#F5C542] shadow-lg rounded-card px-5 py-4 max-w-sm w-full;
   }
 }
 
@@ -93,9 +102,9 @@
   height: 5px;
 }
 ::-webkit-scrollbar-track {
-  background: #faf7f0;
+  background: #000000;
 }
 ::-webkit-scrollbar-thumb {
-  background: #e8e1d1;
+  background: #5A4719;
   border-radius: 99px;
 }

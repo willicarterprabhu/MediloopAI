@@ -91,7 +91,7 @@ export default function PaymentReceiptModal({ receipt, onClose }) {
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-muted hover:text-text hover:bg-neutral-100 transition-colors"
+            className="p-1 rounded-lg text-muted hover:text-text hover:bg-primary-light transition-colors"
             aria-label="Close receipt"
           >
             <X size={18} />
@@ -99,7 +99,7 @@ export default function PaymentReceiptModal({ receipt, onClose }) {
         </div>
 
         {/* Printable Receipt Content */}
-        <div ref={receiptPrintRef} className="p-6 space-y-6 print:p-8 bg-white">
+        <div ref={receiptPrintRef} className="p-6 space-y-6 print:p-8 bg-card print:bg-white">
           {/* Header Branding */}
           <div className="text-center space-y-2 border-b border-dashed border-border pb-5">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-light text-primary text-xs font-bold uppercase tracking-wider">
@@ -119,34 +119,34 @@ export default function PaymentReceiptModal({ receipt, onClose }) {
             <div className="pt-2">
               {isCod ? (
                 isVerified ? (
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
-                    <CheckCircle2 size={15} className="text-emerald-600" />
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/60 text-emerald-300 border border-emerald-700/60 text-xs font-semibold">
+                    <CheckCircle2 size={15} className="text-emerald-400" />
                     <span>Cash Payment Collected & Confirmed</span>
                   </div>
                 ) : (
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200 text-xs font-semibold">
-                    <Clock size={15} className="text-blue-600" />
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-950/60 text-blue-300 border border-blue-700/60 text-xs font-semibold">
+                    <Clock size={15} className="text-blue-400" />
                     <span>Pay on Delivery</span>
                   </div>
                 )
               ) : isVerified ? (
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
-                  <CheckCircle2 size={15} className="text-emerald-600" />
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/60 text-emerald-300 border border-emerald-700/60 text-xs font-semibold">
+                  <CheckCircle2 size={15} className="text-emerald-400" />
                   <span>Payment Verified & Confirmed</span>
                 </div>
               ) : isFailed ? (
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 text-red-700 border border-red-200 text-xs font-semibold">
-                  <AlertTriangle size={15} className="text-red-600" />
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-950/60 text-red-300 border border-red-700/60 text-xs font-semibold">
+                  <AlertTriangle size={15} className="text-red-400" />
                   <span>Payment Failed</span>
                 </div>
               ) : isCancelled ? (
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-neutral-100 text-neutral-700 border border-neutral-300 text-xs font-semibold">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1F1D17] text-[#D6CCB2] border border-[#5A4719] text-xs font-semibold">
                   <AlertTriangle size={15} />
                   <span>Payment Cancelled</span>
                 </div>
               ) : (
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold">
-                  <Clock size={15} className="text-amber-600" />
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-950/60 text-amber-300 border border-amber-700/60 text-xs font-semibold">
+                  <Clock size={15} className="text-amber-400" />
                   <span>Verification Pending (Awaiting Bank Reconciliation)</span>
                 </div>
               )}

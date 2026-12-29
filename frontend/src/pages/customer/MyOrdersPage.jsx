@@ -111,7 +111,7 @@ function getPaymentLabel(order) {
     return { text: 'Payment Failed', className: 'bg-rose-100 text-rose-800 border border-rose-200', short: 'Failed' };
   }
   if (ps === 'PAYMENT_CANCELLED') {
-    return { text: 'Payment Cancelled', className: 'bg-neutral-100 text-neutral-700 border border-neutral-300', short: 'Cancelled' };
+    return { text: 'Payment Cancelled', className: 'bg-[#1F1D17] text-[#D6CCB2] border border-[#5A4719]', short: 'Cancelled' };
   }
   if ((order.status || '').toUpperCase() === 'PAYMENT_PENDING' || ps === 'PAYMENT_PENDING') {
     return { text: 'Payment Verification Pending', className: 'bg-amber-100 text-amber-800 border border-amber-200', short: 'Verification Pending' };
@@ -319,7 +319,7 @@ export default function MyOrdersPage() {
               : isDelivered
                 ? 'bg-success-bg text-success-text border border-emerald-200'
                 : isPaymentPending
-                  ? 'bg-amber-50 text-amber-900 border border-amber-200'
+                  ? 'bg-amber-950/50 text-amber-200 border border-amber-700/60'
                   : 'bg-primary-light text-primary border border-primary/20'
             }`}
         >
@@ -353,7 +353,7 @@ export default function MyOrdersPage() {
                   <div key={step.key} className="flex flex-col items-center z-10">
                     <div
                       className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all shadow-sm ${isCompleted
-                          ? 'bg-primary text-white ring-4 ring-white'
+                          ? 'bg-primary text-black ring-4 ring-black'
                           : 'bg-card border-2 border-border text-muted ring-4 ring-white'
                         }`}
                     >
@@ -476,7 +476,7 @@ export default function MyOrdersPage() {
               title={deleteTooltip}
               className={`btn btn-secondary text-xs py-1.5 px-3 flex items-center gap-1.5 transition-colors ${canDeleteOrder
                   ? 'text-rose-600 border-rose-200 hover:bg-rose-50'
-                  : 'text-muted border-border bg-neutral-50 opacity-55 cursor-not-allowed'
+                  : 'text-muted border-border bg-[#0D0B06] opacity-55 cursor-not-allowed'
                 }`}
             >
               <Trash2 size={14} />
@@ -612,7 +612,7 @@ export default function MyOrdersPage() {
               </div>
               <button
                 onClick={() => setSelectedOrder(null)}
-                className="p-1 rounded-lg text-muted hover:text-text hover:bg-neutral-100"
+                className="p-1 rounded-lg text-muted hover:text-text hover:bg-primary-light"
                 aria-label="Close order details"
               >
                 <X size={18} />
@@ -653,7 +653,7 @@ export default function MyOrdersPage() {
                 <h4 className="font-bold text-text uppercase tracking-wider text-[11px]">
                   Medicines & Quantities
                 </h4>
-                <div className="divide-y divide-border/60 rounded-xl border border-border p-3 bg-white">
+                <div className="divide-y divide-border/60 rounded-xl border border-border p-3 bg-[#0D0B06]">
                   {selectedOrder.items?.map((item, idx) => {
                     const qty = item.quantity || 1;
                     const price = item.price || 0;
@@ -728,7 +728,7 @@ export default function MyOrdersPage() {
                 type="button"
                 onClick={() => setOrderToDelete(null)}
                 disabled={isDeletingOrder}
-                className="p-1 rounded-lg text-muted hover:text-text hover:bg-neutral-100"
+                className="p-1 rounded-lg text-muted hover:text-text hover:bg-primary-light"
                 aria-label="Close confirmation"
               >
                 <X size={18} />

@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import Footer from '../../components/Footer';
 import { User, ShieldCheck, ArrowRight, ArrowLeft } from 'lucide-react';
+import './LoginPage.css';
 
 const ROLE_HOME = {
   CUSTOMER: '/customer/dashboard',
@@ -78,18 +79,18 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-cream flex flex-col">
+    <div className="min-h-screen flex flex-col mediloop-login-page">
       <div className="flex-1 flex items-center justify-center p-6">
         <div className="w-full max-w-md">
           {/* Session-expired notice banner */}
           {sessionExpired && (
             <div
               className="mb-4 flex items-start gap-3 rounded-xl px-4 py-3 border"
-              style={{ background: '#fffbeb', borderColor: '#fcd34d' }}
+              style={{ background: '#0D0B06', borderColor: '#5A4719' }}
               role="alert"
             >
               <span style={{ fontSize: '1.1rem' }}>⚠️</span>
-              <p style={{ fontSize: '0.85rem', color: '#92400e', fontWeight: 600, margin: 0, lineHeight: 1.5 }}>
+              <p style={{ fontSize: '0.85rem', color: '#F5C542', fontWeight: 600, margin: 0, lineHeight: 1.5 }}>
                 Your session has expired. Please log in again to purchase medicines.
               </p>
             </div>
@@ -97,18 +98,18 @@ export default function LoginPage() {
 
           {/* Header */}
           <div className="text-center mb-6">
-            <h1 className="text-3xl font-bold text-primary mb-1">MediLoop AI</h1>
+            <h1 className="text-3xl font-bold mb-1 mediloop-login-title">MediLoop AI</h1>
           </div>
 
           {/* Portal Selector Tabs */}
-          <div className="flex items-center justify-center p-1 bg-white border border-border rounded-xl shadow-xs mb-5">
+          <div className="flex items-center justify-center p-1 rounded-xl shadow-xs mb-5 mediloop-login-tabs">
             <button
               type="button"
               id="customer-portal-tab"
               onClick={() => handleSelectPortal('CUSTOMER')}
               className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-medium transition-all ${selectedPortal === 'CUSTOMER'
-                ? 'bg-primary text-white shadow-xs'
-                : 'text-muted hover:text-text'
+                ? 'mediloop-login-tab-active shadow-xs'
+                : 'mediloop-login-tab-inactive'
                 }`}
             >
               <User size={16} />
@@ -119,8 +120,8 @@ export default function LoginPage() {
               id="admin-portal-tab"
               onClick={() => handleSelectPortal('ADMIN')}
               className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-medium transition-all ${selectedPortal === 'ADMIN'
-                ? 'bg-primary text-white shadow-xs'
-                : 'text-muted hover:text-text'
+                ? 'mediloop-login-tab-active shadow-xs'
+                : 'mediloop-login-tab-inactive'
                 }`}
             >
               <ShieldCheck size={16} />
@@ -129,12 +130,14 @@ export default function LoginPage() {
           </div>
 
           {/* Form Card */}
-          <div className="card shadow-sm border border-border">
+          <div style={{ position: 'relative' }}>
+            <div className="shutter" aria-hidden="true" />
+            <div className="card shadow-sm mediloop-login-card">
             <div className="mb-5">
-              <h2 className="text-xl font-semibold text-text">
+              <h2 className="text-xl font-semibold">
                 {selectedPortal === 'CUSTOMER' ? 'Customer Sign in' : 'Administrator Sign in'}
               </h2>
-              <p className="text-xs text-muted mt-1">
+              <p className="text-xs mt-1">
               </p>
             </div>
 
@@ -146,7 +149,7 @@ export default function LoginPage() {
                 <input
                   id="login-email"
                   type="email"
-                  className={`input-field ${errors.email ? 'border-red-400' : ''}`}
+                  className={`input-field mediloop-login-input ${errors.email ? 'border-red-400' : ''}`}
                   value={form.email}
                   onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
                   autoComplete="email"
@@ -160,7 +163,7 @@ export default function LoginPage() {
                 <input
                   id="login-password"
                   type="password"
-                  className={`input-field ${errors.password ? 'border-red-400' : ''}`}
+                  className={`input-field mediloop-login-input ${errors.password ? 'border-red-400' : ''}`}
                   value={form.password}
                   onChange={e => setForm(f => ({ ...f, password: e.target.value }))}
                   autoComplete="current-password"
@@ -171,7 +174,7 @@ export default function LoginPage() {
 
               {selectedPortal === 'CUSTOMER' && (
                 <div className="flex justify-end">
-                  <Link to="/forgot-password" className="text-xs text-primary hover:underline">
+                  <Link to="/forgot-password" className="text-xs hover:underline">
                     Forgot password?
                   </Link>
                 </div>
@@ -180,7 +183,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 id="login-submit"
-                className="btn-primary w-full flex items-center justify-center gap-2"
+                className="btn-primary mediloop-login-submit w-full flex items-center justify-center gap-2"
                 disabled={loading}
               >
                 {loading ? 'Authenticating…' : selectedPortal === 'CUSTOMER' ? 'Sign in to Customer Portal' : 'Authenticate Administrator'}
@@ -189,12 +192,13 @@ export default function LoginPage() {
             </form>
 
 
-            <p className="text-center text-sm text-muted mt-5 pt-4 border-t border-border">
+            <p className="text-center text-sm mt-5 pt-4 border-t mediloop-login-divider">
               Don't have an account?{' '}
-              <Link to="/register" className="text-primary font-medium hover:underline">
+              <Link to="/register" className="font-medium hover:underline">
                 Create customer account
               </Link>
             </p>
+            </div>
           </div>
         </div>
       </div>

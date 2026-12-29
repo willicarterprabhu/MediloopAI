@@ -12,6 +12,12 @@ import {
 import { formatDate, formatDateTime } from '../../utils/formatters';
 import { validateFileType, validateFileSize } from '../../utils/validators';
 import {
+  isMobileDevice,
+  requestCurrentLocation,
+  sortCollectionPointsByDistance,
+  formatDistanceLabel,
+} from '../../utils/geoLocation';
+import {
   Recycle,
   Shield,
   HelpCircle,
@@ -21,6 +27,8 @@ import {
   Calendar,
   Clock,
   MapPin,
+  Navigation,
+  Loader2,
   Truck,
   ArrowRight,
   ArrowLeft,
@@ -92,6 +100,10 @@ export default function TakeBackPage() {
   // Collection method
   const [selectedPointId, setSelectedPointId] = useState('');
   const [collectionMethod, setCollectionMethod] = useState('DROP_OFF'); // 'DROP_OFF' | 'PICKUP'
+  const [isMobile, setIsMobile] = useState(() => isMobileDevice());
+  const [userCoords, setUserCoords] = useState(null);
+  const [locating, setLocating] = useState(false);
+  const [locationError, setLocationError] = useState('');
 
   // Schedule
   const [scheduleDate, setScheduleDate] = useState(() => {
@@ -128,6 +140,35 @@ export default function TakeBackPage() {
   useEffect(() => {
     loadData();
   }, [user]);
+
+  useEffect(() => {
+    function handleResize() {
+      setIsMobile(isMobileDevice());
+    }
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  async function handleUseCurrentLocation() {
+    if (locating) return;
+    setLocating(true);
+    setLocationError('');
+    try {
+      const coords = await requestCurrentLocation();
+      setUserCoords(coords);
+      const sorted = sortCollectionPointsByDistance(collectionPoints, coords);
+      const nearestEligible = sorted.find(
+        (pt) => Number.isFinite(pt.distanceKm) && (medicineType === 'IDENTIFIED' || pt.acceptsUnidentified)
+      );
+      if (nearestEligible) {
+        setSelectedPointId(nearestEligible.id);
+      }
+    } catch (err) {
+      setLocationError(err.message || 'Unable to retrieve your current location. Please select a collection point manually.');
+    } finally {
+      setLocating(false);
+    }
+  }
 
   // Handle Photo selection
   function handlePhotoSelect(e) {
@@ -231,6 +272,11 @@ export default function TakeBackPage() {
     return idx >= 0 ? idx : 0;
   }
 
+  const displayedCollectionPoints = userCoords
+    ? sortCollectionPointsByDistance(collectionPoints, userCoords)
+    : collectionPoints.map(pt => ({ ...pt, distanceKm: null }));
+  const hasAnyCoordinates = displayedCollectionPoints.some(pt => Number.isFinite(pt.distanceKm));
+
   const selectedPoint = collectionPoints.find(p => p.id === selectedPointId);
 
   return (
@@ -239,7 +285,7 @@ export default function TakeBackPage() {
         {/* Page Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-border pb-4">
           <div>
-            <h1 className="page-title mb-1">Medicine Take-Back (MediCycle)</h1>
+            <h1 className="page-title mb-1">Medicine Take-Back</h1>
             <p className="text-sm text-muted">
               Safely return expired, unwanted, or unidentified household medicines for verified environmental disposal.
             </p>
@@ -248,9 +294,8 @@ export default function TakeBackPage() {
           <div className="flex items-center gap-2 self-start sm:self-auto">
             <button
               onClick={() => setActiveTabStep(4)}
-              className={`btn text-xs py-1.5 px-3 flex items-center gap-1.5 ${
-                activeTabStep === 4 ? 'btn-primary' : 'btn-secondary'
-              }`}
+              className={`btn text-xs py-1.5 px-3 flex items-center gap-1.5 ${activeTabStep === 4 ? 'btn-primary' : 'btn-secondary'
+                }`}
             >
               <PackageCheck size={14} />
               <span>Track My Requests ({myRequests.length})</span>
@@ -259,12 +304,6 @@ export default function TakeBackPage() {
         </div>
 
         {/* Safety Disclaimer Banner */}
-        <div className="card border-l-4 border-primary bg-primary-light p-3.5 flex items-start gap-2.5">
-          <Shield size={18} className="text-primary shrink-0 mt-0.5" />
-          <p className="text-xs text-primary font-medium leading-relaxed">
-            <strong>Zero Re-use Guarantee:</strong> Returned medicines are strictly neutralized and incinerated through authorized hazardous waste management protocols. Medicines are <u>never</u> resold, restocked, or redistributed.
-          </p>
-        </div>
 
         {/* Step Chips Flow Indicator */}
         <div className="bg-card rounded-2xl border border-border p-3 sm:p-4 shadow-sm">
@@ -278,22 +317,20 @@ export default function TakeBackPage() {
                   key={stepName}
                   type="button"
                   onClick={() => setActiveTabStep(index)}
-                  className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all shrink-0 ${
-                    isCurrent
-                      ? 'bg-primary text-white shadow-sm'
-                      : isPassed
+                  className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all shrink-0 ${isCurrent
+                    ? 'bg-primary text-black shadow-sm'
+                    : isPassed
                       ? 'bg-primary-light text-primary border border-primary/20'
                       : 'bg-cream text-muted border border-border'
-                  }`}
+                    }`}
                 >
                   <span
-                    className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${
-                      isCurrent
-                        ? 'bg-white text-primary'
-                        : isPassed
-                        ? 'bg-primary text-white'
+                    className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${isCurrent
+                      ? 'bg-black text-primary'
+                      : isPassed
+                        ? 'bg-primary text-black'
                         : 'bg-muted/20 text-muted'
-                    }`}
+                      }`}
                   >
                     {isPassed ? '✓' : index + 1}
                   </span>
@@ -318,11 +355,10 @@ export default function TakeBackPage() {
               {/* Unidentified Card */}
               <div
                 onClick={() => setMedicineType('UNIDENTIFIED')}
-                className={`p-5 rounded-2xl border-2 cursor-pointer transition-all flex flex-col justify-between ${
-                  medicineType === 'UNIDENTIFIED'
-                    ? 'border-primary bg-primary-light/40 shadow-sm ring-1 ring-primary'
-                    : 'border-border bg-white hover:border-primary/40'
-                }`}
+                className={`p-5 rounded-2xl border-2 cursor-pointer transition-all flex flex-col justify-between ${medicineType === 'UNIDENTIFIED'
+                  ? 'border-primary bg-primary-light/40 shadow-sm ring-1 ring-primary'
+                  : 'border-border bg-card hover:border-primary/40'
+                  }`}
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
@@ -338,13 +374,6 @@ export default function TakeBackPage() {
                       Loose capsules, torn strips, liquids with washed labels, or unknown tablets.
                     </p>
                   </div>
-
-                  <div className="p-3 bg-cream rounded-xl text-xs text-text border border-border space-y-1">
-                    <p className="font-semibold text-primary">No proof or identification required:</p>
-                    <p className="text-muted leading-relaxed">
-                      You don't need to know what the medicine is. It will be recorded as unidentified pharmaceutical waste. Never auto-rejected.
-                    </p>
-                  </div>
                 </div>
 
                 <div className="pt-4 flex items-center justify-between text-xs font-bold text-primary">
@@ -356,11 +385,10 @@ export default function TakeBackPage() {
               {/* Identified Card */}
               <div
                 onClick={() => setMedicineType('IDENTIFIED')}
-                className={`p-5 rounded-2xl border-2 cursor-pointer transition-all flex flex-col justify-between ${
-                  medicineType === 'IDENTIFIED'
-                    ? 'border-primary bg-primary-light/40 shadow-sm ring-1 ring-primary'
-                    : 'border-border bg-white hover:border-primary/40'
-                }`}
+                className={`p-5 rounded-2xl border-2 cursor-pointer transition-all flex flex-col justify-between ${medicineType === 'IDENTIFIED'
+                  ? 'border-primary bg-primary-light/40 shadow-sm ring-1 ring-primary'
+                  : 'border-border bg-card hover:border-primary/40'
+                  }`}
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
@@ -374,13 +402,6 @@ export default function TakeBackPage() {
                     <h3 className="font-bold text-base text-text">Identified Packaging</h3>
                     <p className="text-xs text-muted mt-1 leading-relaxed">
                       Intact packaging, branded strips, or bottles with visible drug name and expiry details.
-                    </p>
-                  </div>
-
-                  <div className="p-3 bg-cream rounded-xl text-xs text-text border border-border space-y-1">
-                    <p className="font-semibold text-primary">Packaging scan available:</p>
-                    <p className="text-muted leading-relaxed">
-                      You can enter details manually or use simulated camera packaging recognition.
                     </p>
                   </div>
                 </div>
@@ -411,7 +432,7 @@ export default function TakeBackPage() {
             <div className="border-b border-border pb-3 flex items-center justify-between">
               <div>
                 <h2 className="text-lg font-bold text-text">
-                  {medicineType === 'IDENTIFIED' ? 'Medicine Details' : 'Unidentified Medicine Info'}
+                  {medicineType === 'IDENTIFIED' ? 'Medicine Details' : 'Unidentified Medicine'}
                 </h2>
                 <p className="text-xs text-muted">
                   {medicineType === 'IDENTIFIED'
@@ -419,9 +440,8 @@ export default function TakeBackPage() {
                     : 'Approximate quantity only. Never guess names.'}
                 </p>
               </div>
-              <span className={`text-xs px-2.5 py-1 rounded-full font-bold ${
-                medicineType === 'IDENTIFIED' ? 'bg-primary-light text-primary' : 'bg-cream text-muted border'
-              }`}>
+              <span className={`text-xs px-2.5 py-1 rounded-full font-bold ${medicineType === 'IDENTIFIED' ? 'bg-primary-light text-primary' : 'bg-cream text-muted border'
+                }`}>
                 {medicineType}
               </span>
             </div>
@@ -447,73 +467,57 @@ export default function TakeBackPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1 sm:col-span-2">
                     <label className="block text-xs font-semibold text-text" htmlFor="id-med-name">
-                      Medicine / Product Name *
+                      Medicine / Product Name
                     </label>
                     <input
                       id="id-med-name"
                       type="text"
                       value={identifiedForm.name}
                       onChange={e => setIdentifiedForm({ ...identifiedForm, name: e.target.value })}
-                      placeholder="e.g. Amoxicillin 500mg or Paracetamol"
                       className="w-full px-3 py-2 text-sm border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
                     />
                   </div>
 
                   <div className="space-y-1">
                     <label className="block text-xs font-semibold text-text" htmlFor="id-med-qty">
-                      Quantity (e.g. "2 strips", "10 tablets") *
+                      Quantity
                     </label>
                     <input
                       id="id-med-qty"
                       type="text"
                       value={identifiedForm.quantity}
                       onChange={e => setIdentifiedForm({ ...identifiedForm, quantity: e.target.value })}
-                      placeholder="e.g. 2 strips"
                       className="w-full px-3 py-2 text-sm border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
                     />
                   </div>
 
                   <div className="space-y-1">
                     <label className="block text-xs font-semibold text-text" htmlFor="id-med-exp">
-                      Expiry Date (if visible)
+                      Expiry Date
                     </label>
                     <input
                       id="id-med-exp"
                       type="date"
                       value={identifiedForm.expiryDate}
                       onChange={e => setIdentifiedForm({ ...identifiedForm, expiryDate: e.target.value })}
-                      className="w-full px-3 py-2 text-sm border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary bg-white"
+                      className="w-full px-3 py-2 text-sm border border-[#6B5520] rounded-xl text-[#F5D46B] focus:outline-none focus:ring-1 focus:ring-primary bg-[#0D0B06]"
                     />
                   </div>
 
                   <div className="space-y-1 sm:col-span-2">
                     <label className="block text-xs font-semibold text-text" htmlFor="id-med-cond">
-                      Packaging Condition *
+                      Packaging Condition
                     </label>
                     <select
                       id="id-med-cond"
                       value={identifiedForm.condition}
                       onChange={e => setIdentifiedForm({ ...identifiedForm, condition: e.target.value })}
-                      className="w-full px-3 py-2 text-sm border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary bg-white"
+                      className="w-full px-3 py-2 text-sm border border-[#6B5520] rounded-xl text-[#F5D46B] focus:outline-none focus:ring-1 focus:ring-primary bg-[#0D0B06]"
                     >
                       {PACKAGING_CONDITIONS.map(c => (
                         <option key={c} value={c}>{c}</option>
                       ))}
                     </select>
-                  </div>
-
-                  <div className="space-y-1 sm:col-span-2">
-                    <label className="block text-xs font-semibold text-text" htmlFor="id-med-notes">
-                      Optional Notes
-                    </label>
-                    <textarea
-                      id="id-med-notes"
-                      rows={2}
-                      value={identifiedForm.notes}
-                      onChange={e => setIdentifiedForm({ ...identifiedForm, notes: e.target.value })}
-                      placeholder="e.g. Kept in refrigerator, unused antibiotics from 2024"
-                      className="w-full px-3 py-2 text-sm border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
-                    />
                   </div>
                 </div>
               </div>
@@ -522,28 +526,17 @@ export default function TakeBackPage() {
             {/* UNIDENTIFIED FLOW */}
             {medicineType === 'UNIDENTIFIED' && (
               <div className="space-y-4">
-                <div className="p-4 bg-warn-bg rounded-2xl border border-amber-300 space-y-2">
-                  <div className="flex items-center gap-2 text-warn-text font-bold text-sm">
-                    <Info size={16} />
-                    <span>Unidentified Waste Guidance</span>
-                  </div>
-                  <p className="text-xs text-text leading-relaxed">
-                    You don't need to know what the medicine is. It will be recorded as <strong>unidentified pharmaceutical waste</strong>.
-                    Please do not guess medication names or active ingredients. Our environmental collection partner will weigh and safely neutralize it.
-                  </p>
-                </div>
 
                 <div className="space-y-4">
                   <div className="space-y-1">
                     <label className="block text-xs font-semibold text-text" htmlFor="unid-qty">
-                      Approximate Quantity *
+                      Approximate Quantity
                     </label>
                     <input
                       id="unid-qty"
                       type="text"
                       value={unidentifiedForm.quantity}
                       onChange={e => setUnidentifiedForm({ ...unidentifiedForm, quantity: e.target.value })}
-                      placeholder="e.g. 15 loose capsules, 1 half bottle of syrup, 2 torn blister packs"
                       className="w-full px-3 py-2 text-sm border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
                     />
                   </div>
@@ -568,7 +561,7 @@ export default function TakeBackPage() {
             {/* Optional Photo Upload */}
             <div className="space-y-2 pt-2 border-t border-border">
               <label className="block text-xs font-semibold text-text">
-                Optional Packaging / Waste Photo (Damaged strips or loose waste)
+                Medicines Images
               </label>
 
               <div
@@ -588,9 +581,6 @@ export default function TakeBackPage() {
                 </div>
               </div>
               {photoError && <p className="text-xs text-red-600">{photoError}</p>}
-              <p className="text-[11px] text-muted">
-                Note: Uploaded photos are stored for chain-of-custody documentation only. We never run automated drug identification algorithms on photos.
-              </p>
             </div>
 
             {/* Navigation */}
@@ -627,27 +617,94 @@ export default function TakeBackPage() {
               </div>
             </div>
 
+            {/* Mobile-only Current Location Finder */}
+            {isMobile && (
+              <div className="p-4 rounded-2xl border border-primary/25 bg-primary-light/50 space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                  <div className="space-y-0.5">
+                    <p className="text-sm font-bold text-text flex items-center gap-1.5">
+                      <Navigation size={15} className="text-primary shrink-0" />
+                      <span>Find Nearest Authorized Depots</span>
+                    </p>
+                    <p className="text-xs text-muted">
+                      Find authorized medicine collection points nearest to you.
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleUseCurrentLocation}
+                    disabled={locating}
+                    className="btn btn-primary text-xs py-2 px-4 flex items-center justify-center gap-2 shrink-0"
+                  >
+                    {locating ? (
+                      <>
+                        <Loader2 size={14} className="animate-spin" />
+                        <span>Retrieving location…</span>
+                      </>
+                    ) : (
+                      <span>📍 Use My Current Location</span>
+                    )}
+                  </button>
+                </div>
+
+                {locationError && (
+                  <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2">
+                    <AlertTriangle size={15} className="text-amber-600 shrink-0 mt-0.5" />
+                    <span>{locationError}</span>
+                  </div>
+                )}
+
+                {userCoords && hasAnyCoordinates && (
+                  <div className="flex items-center justify-between text-xs text-primary font-medium pt-1">
+                    <span>✓ Sorted by nearest distance from your current location.</span>
+                    <button
+                      type="button"
+                      onClick={() => setUserCoords(null)}
+                      className="underline text-muted hover:text-text"
+                    >
+                      Reset order
+                    </button>
+                  </div>
+                )}
+
+                {userCoords && !hasAnyCoordinates && (
+                  <div className="p-3 rounded-xl bg-cream border border-border text-xs text-muted flex items-start gap-2">
+                    <Info size={15} className="text-primary shrink-0 mt-0.5" />
+                    <span>
+                      Your location was retrieved, but verified GPS coordinates are not yet configured for the authorized collection-point registry. Please select a collection point manually below.
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* List of 6 Collection Points */}
             <div className="space-y-3">
-              {collectionPoints.map(point => {
+              {displayedCollectionPoints.map(point => {
                 const isSelected = selectedPointId === point.id;
                 const canAccept = medicineType === 'IDENTIFIED' || point.acceptsUnidentified;
+                const distanceLabel = formatDistanceLabel(point.distanceKm);
 
                 return (
                   <div
                     key={point.id}
                     onClick={() => canAccept && setSelectedPointId(point.id)}
-                    className={`p-4 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 ${
-                      !canAccept
-                        ? 'opacity-50 bg-gray-50 border-gray-200 cursor-not-allowed'
-                        : isSelected
+                    className={`p-4 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 ${!canAccept
+                      ? 'opacity-50 bg-[#0D0B06] border-border cursor-not-allowed'
+                      : isSelected
                         ? 'border-primary bg-primary-light shadow-sm ring-1 ring-primary cursor-pointer'
-                        : 'border-border bg-white hover:border-primary/40 cursor-pointer'
-                    }`}
+                        : 'border-border bg-card hover:border-primary/40 cursor-pointer'
+                      }`}
                   >
                     <div className="space-y-1">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="font-bold text-sm text-text">{point.name}</span>
+                        {distanceLabel && (
+                          <span className="text-[11px] font-bold text-primary bg-primary-light px-2 py-0.5 rounded-full border border-primary/20">
+                            📍 {distanceLabel}
+                          </span>
+                        )}
                         {point.acceptsUnidentified ? (
                           <span className="badge-success text-[10px] py-0 px-2">Accepts unidentified</span>
                         ) : (
@@ -680,11 +737,10 @@ export default function TakeBackPage() {
                         type="button"
                         disabled={!canAccept}
                         onClick={() => setSelectedPointId(point.id)}
-                        className={`text-xs px-3 py-1.5 rounded-xl font-bold transition-all ${
-                          isSelected
-                            ? 'bg-primary text-white'
-                            : 'bg-cream text-text border border-border hover:bg-primary-light'
-                        }`}
+                        className={`text-xs px-3 py-1.5 rounded-xl font-bold transition-all ${isSelected
+                          ? 'bg-primary text-black'
+                          : 'bg-cream text-text border border-border hover:bg-primary-light'
+                          }`}
                       >
                         {isSelected ? 'Selected ✓' : 'Select'}
                       </button>
@@ -701,11 +757,10 @@ export default function TakeBackPage() {
                 <button
                   type="button"
                   onClick={() => setCollectionMethod('DROP_OFF')}
-                  className={`p-3.5 rounded-xl border text-left flex items-start gap-3 transition-all ${
-                    collectionMethod === 'DROP_OFF'
-                      ? 'border-primary bg-primary-light ring-1 ring-primary'
-                      : 'border-border bg-white hover:border-primary/40'
-                  }`}
+                  className={`p-3.5 rounded-xl border text-left flex items-start gap-3 transition-all ${collectionMethod === 'DROP_OFF'
+                    ? 'border-primary bg-primary-light ring-1 ring-primary'
+                    : 'border-border bg-card hover:border-primary/40'
+                    }`}
                 >
                   <Building2 size={20} className="text-primary mt-0.5" />
                   <div>
@@ -718,13 +773,12 @@ export default function TakeBackPage() {
                   type="button"
                   disabled={selectedPoint && !selectedPoint.supportsPickup}
                   onClick={() => setCollectionMethod('PICKUP')}
-                  className={`p-3.5 rounded-xl border text-left flex items-start gap-3 transition-all ${
-                    selectedPoint && !selectedPoint.supportsPickup
-                      ? 'opacity-40 cursor-not-allowed bg-gray-50 border-gray-200'
-                      : collectionMethod === 'PICKUP'
+                  className={`p-3.5 rounded-xl border text-left flex items-start gap-3 transition-all ${selectedPoint && !selectedPoint.supportsPickup
+                    ? 'opacity-40 cursor-not-allowed bg-[#0D0B06] border-border'
+                    : collectionMethod === 'PICKUP'
                       ? 'border-primary bg-primary-light ring-1 ring-primary'
-                      : 'border-border bg-white hover:border-primary/40'
-                  }`}
+                      : 'border-border bg-card hover:border-primary/40'
+                    }`}
                 >
                   <Truck size={20} className="text-primary mt-0.5" />
                   <div>
@@ -796,13 +850,12 @@ export default function TakeBackPage() {
                         type="button"
                         disabled={!slot.available}
                         onClick={() => slot.available && setScheduleSlot(slot.label)}
-                        className={`p-3 rounded-xl border text-left flex items-center justify-between text-xs transition-all ${
-                          !slot.available
-                            ? 'opacity-40 bg-gray-50 border-gray-200 cursor-not-allowed'
-                            : isSelected
+                        className={`p-3 rounded-xl border text-left flex items-center justify-between text-xs transition-all ${!slot.available
+                          ? 'opacity-40 bg-[#0D0B06] border-border cursor-not-allowed'
+                          : isSelected
                             ? 'border-primary bg-primary-light font-bold text-primary ring-1 ring-primary'
-                            : 'border-border bg-white text-text hover:border-primary/40'
-                        }`}
+                            : 'border-border bg-card text-text hover:border-primary/40'
+                          }`}
                       >
                         <span>{slot.label}</span>
                         {slot.note ? (
@@ -896,7 +949,7 @@ export default function TakeBackPage() {
                   <strong>{submittedRequest.collectionPointName}</strong> on <strong>{formatDate(submittedRequest.scheduleDate)}</strong> ({submittedRequest.scheduleSlot}).
                 </p>
 
-                <div className="p-3 bg-white/80 rounded-xl border border-emerald-200 text-xs text-emerald-950 space-y-1">
+                <div className="p-3 bg-emerald-950/40 rounded-xl border border-emerald-700/60 text-xs text-emerald-200 space-y-1">
                   <p className="font-bold">Handover Instructions:</p>
                   <p className="text-[11px] leading-relaxed">
                     1. Place medicine strips or loose waste in a sealed paper bag or pouch.<br />
@@ -964,11 +1017,10 @@ export default function TakeBackPage() {
 
                         <div className="flex items-center gap-2 self-start sm:self-auto text-xs">
                           <span className="text-muted">{formatDateTime(req.submittedAt)}</span>
-                          <span className={`px-2.5 py-0.5 rounded-full font-bold text-xs ${
-                            isFinalConfirmed
-                              ? 'bg-success-bg text-success-text'
-                              : 'bg-primary-light text-primary'
-                          }`}>
+                          <span className={`px-2.5 py-0.5 rounded-full font-bold text-xs ${isFinalConfirmed
+                            ? 'bg-success-bg text-success-text'
+                            : 'bg-primary-light text-primary'
+                            }`}>
                             {req.status.replace(/_/g, ' ')}
                           </span>
                         </div>
@@ -1015,22 +1067,20 @@ export default function TakeBackPage() {
                             return (
                               <div key={step.key} className="flex flex-col items-center z-10">
                                 <div
-                                  className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold transition-all shadow-xs ${
-                                    isCompleted
-                                      ? 'bg-primary text-white ring-2 ring-white'
-                                      : 'bg-card border border-border text-muted ring-2 ring-white'
-                                  }`}
+                                  className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold transition-all shadow-xs ${isCompleted
+                                    ? 'bg-primary text-black ring-2 ring-black'
+                                    : 'bg-card border border-border text-muted ring-2 ring-white'
+                                    }`}
                                 >
                                   {isCompleted ? <Check size={12} strokeWidth={3} /> : idx + 1}
                                 </div>
                                 <span
-                                  className={`text-[10px] mt-1.5 text-center max-w-[65px] leading-tight ${
-                                    isCurrent
-                                      ? 'text-primary font-bold'
-                                      : isCompleted
+                                  className={`text-[10px] mt-1.5 text-center max-w-[65px] leading-tight ${isCurrent
+                                    ? 'text-primary font-bold'
+                                    : isCompleted
                                       ? 'text-text font-medium'
                                       : 'text-muted'
-                                  }`}
+                                    }`}
                                 >
                                   {step.label}
                                 </span>

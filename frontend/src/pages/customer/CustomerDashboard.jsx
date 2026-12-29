@@ -10,7 +10,7 @@ function StatCard({ icon: Icon, label, value, color = 'primary' }) {
     primary: 'bg-primary-light text-primary',
     amber: 'bg-warn-bg text-warn-text',
     green: 'bg-success-bg text-success-text',
-    blue: 'bg-blue-50 text-blue-600',
+    blue: 'bg-blue-950/60 text-blue-300',
   };
   return (
     <div className="card flex items-center gap-4">

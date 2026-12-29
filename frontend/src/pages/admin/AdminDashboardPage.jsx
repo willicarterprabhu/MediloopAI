@@ -37,24 +37,24 @@ function StatCard({ icon: Icon, label, value, subtext, color = 'primary' }) {
       badge: 'bg-primary/10 text-primary',
     },
     amber: {
-      bg: 'bg-amber-50',
-      icon: 'text-amber-600',
-      badge: 'bg-amber-100 text-amber-800',
+      bg: 'bg-amber-950/60',
+      icon: 'text-amber-400',
+      badge: 'bg-amber-950/70 text-amber-300',
     },
     green: {
-      bg: 'bg-emerald-50',
-      icon: 'text-emerald-600',
-      badge: 'bg-emerald-100 text-emerald-800',
+      bg: 'bg-emerald-950/60',
+      icon: 'text-emerald-400',
+      badge: 'bg-emerald-950/70 text-emerald-300',
     },
     blue: {
-      bg: 'bg-blue-50',
-      icon: 'text-blue-600',
-      badge: 'bg-blue-100 text-blue-800',
+      bg: 'bg-blue-950/60',
+      icon: 'text-blue-400',
+      badge: 'bg-blue-950/70 text-blue-300',
     },
     rose: {
-      bg: 'bg-rose-50',
-      icon: 'text-rose-600',
-      badge: 'bg-rose-100 text-rose-800',
+      bg: 'bg-rose-950/60',
+      icon: 'text-rose-400',
+      badge: 'bg-rose-950/70 text-rose-300',
     },
   };
 
@@ -217,7 +217,7 @@ export default function AdminDashboardPage() {
           <>
             {/* UPI Reconciliation Notice Banner */}
             {stats.pendingPaymentVerifications > 0 && (
-              <div className="card bg-amber-50/80 border-l-4 border-amber-500 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
+              <div className="card bg-amber-950/50 border-l-4 border-amber-500 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center shrink-0">
                     <CreditCard size={20} className="text-amber-700" />
@@ -295,7 +295,7 @@ export default function AdminDashboardPage() {
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
-                  <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200/50">
+                  <div className="p-3 rounded-xl bg-amber-950/40 border border-amber-700/50">
                     <p className="text-xs font-semibold text-amber-800">Pending</p>
                     <p className="text-2xl font-black text-amber-900 mt-1">{stats.ordersAwaitingProcessing}</p>
                   </div>
@@ -303,15 +303,15 @@ export default function AdminDashboardPage() {
                     <p className="text-xs font-semibold text-indigo-800">Confirmed</p>
                     <p className="text-2xl font-black text-indigo-900 mt-1">{stats.confirmedOrders || 0}</p>
                   </div>
-                  <div className="p-3 rounded-xl bg-blue-50/70 border border-blue-200/50">
+                  <div className="p-3 rounded-xl bg-blue-950/40 border border-blue-700/50">
                     <p className="text-xs font-semibold text-blue-800">Dispatched</p>
                     <p className="text-2xl font-black text-blue-900 mt-1">{stats.dispatchedOrders || 0}</p>
                   </div>
-                  <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/50">
+                  <div className="p-3 rounded-xl bg-emerald-950/40 border border-emerald-700/50">
                     <p className="text-xs font-semibold text-emerald-800">Delivered</p>
                     <p className="text-2xl font-black text-emerald-900 mt-1">{stats.deliveredOrders || 0}</p>
                   </div>
-                  <div className="p-3 rounded-xl bg-gray-50 border border-gray-200/60">
+                  <div className="p-3 rounded-xl bg-[#0D0B06] border border-border">
                     <p className="text-xs font-semibold text-gray-700">Cancelled</p>
                     <p className="text-2xl font-black text-gray-900 mt-1">{stats.cancelledOrders || 0}</p>
                   </div>

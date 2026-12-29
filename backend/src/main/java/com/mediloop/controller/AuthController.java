@@ -7,6 +7,7 @@ import com.mediloop.model.AuditLog;
 import com.mediloop.model.User;
 import com.mediloop.repository.AuditLogRepository;
 import com.mediloop.service.AuthService;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -30,13 +31,24 @@ public class AuthController {
     }
 
     @PostMapping("/customer/login")
-    public ResponseEntity<AuthResponse> loginCustomer(@RequestBody AuthRequest request) {
-        return ResponseEntity.ok(authService.loginCustomer(request));
+    public ResponseEntity<AuthResponse> loginCustomer(@RequestBody AuthRequest request, HttpServletRequest httpRequest) {
+        return ResponseEntity.ok(authService.loginCustomer(request, resolveClientIp(httpRequest)));
     }
 
     @PostMapping("/admin/login")
-    public ResponseEntity<AuthResponse> loginAdmin(@RequestBody AuthRequest request) {
-        return ResponseEntity.ok(authService.loginAdmin(request));
+    public ResponseEntity<AuthResponse> loginAdmin(@RequestBody AuthRequest request, HttpServletRequest httpRequest) {
+        return ResponseEntity.ok(authService.loginAdmin(request, resolveClientIp(httpRequest)));
+    }
+
+    private String resolveClientIp(HttpServletRequest request) {
+        if (request == null) {
+            return "unknown";
+        }
+        String forwarded = request.getHeader("X-Forwarded-For");
+        if (forwarded != null && !forwarded.isBlank()) {
+            return forwarded.split(",")[0].trim();
+        }
+        return request.getRemoteAddr() != null ? request.getRemoteAddr() : "unknown";
     }
 
     @GetMapping("/me")

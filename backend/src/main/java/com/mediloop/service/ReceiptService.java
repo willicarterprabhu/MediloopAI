@@ -89,8 +89,8 @@ public class ReceiptService {
             receipt.setPaymentMethod(payment != null ? payment.getPaymentMethod() : order.getPaymentMethod());
             receipt.setUpiApplication(payment != null && payment.getUpiApplication() != null ? payment.getUpiApplication() : "UPI Intent");
             receipt.setPayerUpiId(maskUpiId(payment != null ? payment.getPayerUpiId() : null));
-            receipt.setRecipientUpiId(payment != null && payment.getRecipientUpiId() != null ? payment.getRecipientUpiId() : "mediloop@upi");
-            receipt.setRecipientName(payment != null && payment.getRecipientName() != null ? payment.getRecipientName() : "MediLoop AI");
+            receipt.setRecipientUpiId(payment != null ? payment.getRecipientUpiId() : null);
+            receipt.setRecipientName(payment != null ? payment.getRecipientName() : null);
             receipt.setPaymentDescription("Prescription Medicine Order #" + order.getId());
         }
 

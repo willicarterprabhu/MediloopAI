@@ -75,7 +75,7 @@ export default function ReminderBanners() {
           <div
             key={notif.id}
             role="alert"
-            className="pointer-events-auto bg-white rounded-2xl border-l-4 border-primary border-border border shadow-lg p-4 space-y-2.5 transition-all transform animate-in slide-in-from-top-2"
+            className="pointer-events-auto bg-card rounded-2xl border-l-4 border-primary border-border border shadow-lg p-4 space-y-2.5 transition-all"
           >
             {/* Header: MediTime · {time} with Simulated Tag */}
             <div className="flex items-center justify-between text-xs text-muted">

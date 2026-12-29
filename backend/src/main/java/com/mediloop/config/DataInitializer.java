@@ -27,10 +27,10 @@ public class DataInitializer implements CommandLineRunner {
     private final AuditLogRepository auditLogRepository;
     private final PasswordEncoder passwordEncoder;
 
-    @Value("${admin.email:willicarterprabhu.28csb@licet.ac.in}")
+    @Value("${admin.email:}")
     private String adminEmail;
 
-    @Value("${admin.password:Ajaycarter12..}")
+    @Value("${admin.password:}")
     private String adminPassword;
 
     @Value("${admin.name:System Administrator}")
@@ -53,8 +53,9 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private void provisionSingleAdministrator() {
-        if (adminEmail == null || adminEmail.trim().isEmpty()) {
-            adminEmail = "willicarterprabhu.28csb@licet.ac.in";
+        if (adminEmail == null || adminEmail.trim().isEmpty() || adminPassword == null || adminPassword.trim().isEmpty()) {
+            log.warn("ADMIN_EMAIL or ADMIN_PASSWORD not configured; skipping automatic administrator provisioning.");
+            return;
         }
         String normalizedEmail = adminEmail.trim().toLowerCase();
 

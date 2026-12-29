@@ -66,6 +66,7 @@ import {
   ExternalLink,
   RefreshCw,
   Check,
+  QrCode,
 } from 'lucide-react';
 
 const BANKS = [
@@ -489,15 +490,7 @@ export default function OrderMedicinesPage() {
       // In the direct UPI intent flow, the application selection conversational popup is used.
       // No manual UPI ID is required as proof of payment.
     } else if (paymentMethod === 'CARD') {
-      if (!validateCardNumber(cardData.number)) {
-        errs.cardNumber = 'Card number must be exactly 16 digits';
-      }
-      if (!validateExpiry(cardData.expiry)) {
-        errs.expiry = 'Valid future expiry required (MM/YY)';
-      }
-      if (!validateCvv(cardData.cvv)) {
-        errs.cvv = 'CVV must be 3 or 4 digits';
-      }
+      errs.cardNumber = 'Card payments are temporarily unavailable. Please select UPI, Net Banking, or Cash on Delivery.';
     } else if (paymentMethod === 'NETBANKING') {
       if (!selectedBank) {
         errs.bank = 'Please select your bank';
@@ -793,7 +786,7 @@ export default function OrderMedicinesPage() {
                 <div key={stepName} className="flex items-center gap-2 shrink-0">
                   <div
                     className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all ${isCurrent
-                      ? 'bg-primary text-white shadow-sm'
+                      ? 'bg-primary text-black shadow-sm'
                       : isPassed
                         ? 'bg-primary-light text-primary border border-primary/20'
                         : 'bg-cream text-muted border border-border'
@@ -801,9 +794,9 @@ export default function OrderMedicinesPage() {
                   >
                     <span
                       className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${isCurrent
-                        ? 'bg-white text-primary'
+                        ? 'bg-black text-primary'
                         : isPassed
-                          ? 'bg-primary text-white'
+                          ? 'bg-primary text-black'
                           : 'bg-muted/20 text-muted'
                         }`}
                     >
@@ -1008,7 +1001,7 @@ export default function OrderMedicinesPage() {
                                   value={item.frequency || ''}
                                   onChange={e => handleFrequencyChange(item.id, e.target.value)}
                                   placeholder="e.g. 1-0-1, twice a day, stat"
-                                  className={`w-full text-xs px-2.5 py-1.5 border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary ${isMissingFrequency ? 'border-amber-400 bg-amber-50/50' : 'border-border bg-white'
+                                  className={`w-full text-xs px-2.5 py-1.5 border rounded-lg text-[#F5D46B] focus:outline-none focus:ring-1 focus:ring-primary ${isMissingFrequency ? 'border-amber-500 bg-amber-950/40' : 'border-[#6B5520] bg-[#0D0B06]'
                                     }`}
                                 />
                                 {item.instructions && (
@@ -1209,7 +1202,7 @@ export default function OrderMedicinesPage() {
             </div>
 
             {/* Multi-Pharmacy Real Price Comparison Card */}
-            <div className="card space-y-4 border border-border bg-white shadow-sm">
+            <div className="card space-y-4 border border-border bg-card shadow-sm">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-border pb-3">
                 <div className="flex items-center gap-2.5">
                   <div className="w-9 h-9 rounded-xl bg-primary-light text-primary flex items-center justify-center">
@@ -1313,8 +1306,8 @@ export default function OrderMedicinesPage() {
                                   className={`rounded-xl p-3 border text-xs flex flex-col justify-between transition-all ${!offer.available
                                     ? 'bg-cream/40 border-border opacity-70'
                                     : isSelected
-                                      ? 'bg-white border-2 border-primary shadow-md ring-1 ring-primary/20'
-                                      : 'bg-white border-border hover:border-primary/40'
+                                      ? 'bg-card border-2 border-primary shadow-md ring-1 ring-primary/20'
+                                      : 'bg-card border-border hover:border-primary/40'
                                     }`}
                                 >
                                   <div className="space-y-1.5">
@@ -1399,7 +1392,7 @@ export default function OrderMedicinesPage() {
                                           type="button"
                                           onClick={() => handleSelectOffer(currentItem?.id || comp.medicineName, { ...offer, pricing: offerPricing })}
                                           className={`w-full py-1.5 px-2 rounded-lg font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors ${isSelected
-                                            ? 'bg-primary text-white shadow-xs'
+                                            ? 'bg-primary text-black shadow-xs'
                                             : 'bg-primary-light text-primary hover:bg-primary hover:text-white'
                                             }`}
                                         >
@@ -1460,7 +1453,7 @@ export default function OrderMedicinesPage() {
                       onClick={() => toggleOtc(addon)}
                       className={`p-3 rounded-xl border text-left flex items-center justify-between transition-all ${isAdded
                         ? 'border-primary bg-primary-light shadow-sm'
-                        : 'border-border bg-white hover:border-primary/50'
+                        : 'border-border bg-card hover:border-primary/50'
                         }`}
                     >
                       <div>
@@ -1468,7 +1461,7 @@ export default function OrderMedicinesPage() {
                         <p className="text-xs text-primary font-bold">{formatCurrency(addon.price)}</p>
                       </div>
                       <span
-                        className={`text-xs px-2 py-0.5 rounded-full font-medium ${isAdded ? 'bg-primary text-white' : 'bg-cream text-muted border border-border'
+                        className={`text-xs px-2 py-0.5 rounded-full font-medium ${isAdded ? 'bg-primary text-black' : 'bg-cream text-muted border border-border'
                           }`}
                       >
                         {isAdded ? 'Added ✓' : '+ Add'}
@@ -1494,7 +1487,7 @@ export default function OrderMedicinesPage() {
               </div>
 
               {/* Compact Subtotal Breakdown */}
-              <div className="bg-white rounded-xl border border-border p-4 space-y-2.5 shadow-xs">
+              <div className="bg-card rounded-xl border border-border p-4 space-y-2.5 shadow-xs">
                 <div className="flex justify-between items-center text-sm text-muted">
                   <span>Prescription medicines subtotal</span>
                   <span className="font-semibold text-text">{formatCurrency(prescriptionSubtotal)}</span>
@@ -1582,7 +1575,7 @@ export default function OrderMedicinesPage() {
                   value={address.name}
                   onChange={e => setAddress({ ...address, name: e.target.value })}
                   placeholder="e.g. Priya Raman"
-                  className={`w-full px-3 py-2 text-sm border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary ${addressErrors.name ? 'border-red-500 bg-red-50/30' : 'border-border'
+                  className={`w-full px-3 py-2 text-sm text-black placeholder:text-black border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary ${addressErrors.name ? 'border-red-500 bg-red-50/30' : 'border-border'
                     }`}
                 />
                 {addressErrors.name && (
@@ -1602,7 +1595,7 @@ export default function OrderMedicinesPage() {
                   value={address.phone}
                   onChange={e => setAddress({ ...address, phone: e.target.value.replace(/\D/g, '') })}
                   placeholder="enter number"
-                  className={`w-full px-3 py-2 text-sm border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary ${addressErrors.phone ? 'border-red-500 bg-red-50/30' : 'border-border'
+                  className={`w-full px-3 py-2 text-sm text-black placeholder:text-black border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary ${addressErrors.phone ? 'border-red-500 bg-red-50/30' : 'border-border'
                     }`}
                 />
                 {addressErrors.phone && (
@@ -1621,7 +1614,7 @@ export default function OrderMedicinesPage() {
                   value={address.street}
                   onChange={e => setAddress({ ...address, street: e.target.value })}
                   placeholder="Enter the Address"
-                  className={`w-full px-3 py-2 text-sm border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary ${addressErrors.street ? 'border-red-500 bg-red-50/30' : 'border-border'
+                  className={`w-full px-3 py-2 text-sm text-black placeholder:text-black border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary ${addressErrors.street ? 'border-red-500 bg-red-50/30' : 'border-border'
                     }`}
                 />
                 {addressErrors.street && (
@@ -1640,7 +1633,7 @@ export default function OrderMedicinesPage() {
                   maxLength={100}
                   value={address.area}
                   onChange={e => setAddress({ ...address, area: e.target.value })}
-                  className={`w-full px-3 py-2 text-sm border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary ${addressErrors.area ? 'border-red-500 bg-red-50/30' : 'border-border bg-white'
+                  className={`w-full px-3 py-2 text-sm border rounded-xl text-[#F5D46B] focus:outline-none focus:ring-1 focus:ring-primary ${addressErrors.area ? 'border-red-500 bg-red-950/30' : 'border-[#6B5520] bg-[#0D0B06]'
                     }`}
                 />
                 {addressErrors.area && (
@@ -1660,7 +1653,7 @@ export default function OrderMedicinesPage() {
                   value={address.pincode}
                   onChange={e => setAddress({ ...address, pincode: e.target.value.replace(/\D/g, '') })}
                   placeholder="Pincode"
-                  className={`w-full px-3 py-2 text-sm border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary ${addressErrors.pincode ? 'border-red-500 bg-red-50/30' : 'border-border'
+                  className={`w-full px-3 py-2 text-sm text-black placeholder:text-black border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary ${addressErrors.pincode ? 'border-red-500 bg-red-50/30' : 'border-border'
                     }`}
                 />
                 {addressErrors.pincode && (
@@ -1712,7 +1705,7 @@ export default function OrderMedicinesPage() {
                       onClick={() => setPaymentMethod('UPI')}
                       className={`p-3.5 rounded-xl border text-left flex flex-col gap-2 transition-all ${paymentMethod === 'UPI'
                         ? 'border-primary bg-primary-light shadow-sm ring-1 ring-primary'
-                        : 'border-border bg-white hover:border-primary/40'
+                        : 'border-border bg-card hover:border-primary/40'
                         }`}
                     >
                       <div className="flex items-center justify-between">
@@ -1725,22 +1718,23 @@ export default function OrderMedicinesPage() {
                       </div>
                     </button>
 
-                    {/* Card */}
+                    {/* Card — Disabled pending payment gateway integration */}
                     <button
                       type="button"
-                      onClick={() => setPaymentMethod('CARD')}
-                      className={`p-3.5 rounded-xl border text-left flex flex-col gap-2 transition-all ${paymentMethod === 'CARD'
-                        ? 'border-primary bg-primary-light shadow-sm ring-1 ring-primary'
-                        : 'border-border bg-white hover:border-primary/40'
-                        }`}
+                      disabled
+                      aria-disabled="true"
+                      title="Card payments are temporarily unavailable pending gateway integration"
+                      className="p-3.5 rounded-xl border border-border bg-[#0D0B06] text-left flex flex-col gap-2 opacity-60 cursor-not-allowed"
                     >
                       <div className="flex items-center justify-between">
-                        <CreditCard size={20} className="text-primary" />
-                        <span className="text-[11px] font-semibold text-muted">All cards</span>
+                        <CreditCard size={20} className="text-muted" />
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                          Unavailable
+                        </span>
                       </div>
                       <div>
                         <p className="font-bold text-sm text-text">Debit / Credit Card</p>
-                        <p className="text-[11px] text-muted">Visa, Mastercard, RuPay</p>
+                        <p className="text-[11px] text-muted">Pending gateway setup</p>
                       </div>
                     </button>
 
@@ -1750,7 +1744,7 @@ export default function OrderMedicinesPage() {
                       onClick={() => setPaymentMethod('NETBANKING')}
                       className={`p-3.5 rounded-xl border text-left flex flex-col gap-2 transition-all ${paymentMethod === 'NETBANKING'
                         ? 'border-primary bg-primary-light shadow-sm ring-1 ring-primary'
-                        : 'border-border bg-white hover:border-primary/40'
+                        : 'border-border bg-card hover:border-primary/40'
                         }`}
                     >
                       <div className="flex items-center justify-between">
@@ -1769,7 +1763,7 @@ export default function OrderMedicinesPage() {
                       onClick={() => setPaymentMethod('COD')}
                       className={`p-3.5 rounded-xl border text-left flex flex-col gap-2 transition-all ${paymentMethod === 'COD'
                         ? 'border-primary bg-primary-light shadow-sm ring-1 ring-primary'
-                        : 'border-border bg-white hover:border-primary/40'
+                        : 'border-border bg-card hover:border-primary/40'
                         }`}
                     >
                       <div className="flex items-center justify-between">
@@ -1796,8 +1790,8 @@ export default function OrderMedicinesPage() {
                           <div
                             role="button"
                             tabIndex={0}
-                            onClick={() => {}}
-                            onKeyDown={() => {}}
+                            onClick={() => { }}
+                            onKeyDown={() => { }}
                             className="p-4 rounded-xl border border-primary bg-primary-light/70 ring-1 ring-primary text-left space-y-2 transition-all"
                           >
                             <div className="flex items-center justify-between">
@@ -1805,22 +1799,19 @@ export default function OrderMedicinesPage() {
                                 <Smartphone size={18} className="text-primary" />
                                 <span className="font-bold text-sm text-text">Pay Using UPI App</span>
                               </div>
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary text-white">
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary text-black">
                                 Selected
                               </span>
                             </div>
                             <p className="text-[11px] text-text font-medium">
-                              Google Pay, PhonePe, Paytm, BHIM &amp; other compatible installed UPI apps
-                            </p>
-                            <p className="text-[11px] text-muted leading-relaxed">
-                              Uses Android&apos;s native UPI Intent chooser so your device lists compatible installed UPI applications.
+                              Google Pay, PhonePe, Paytm, BHIM
                             </p>
                           </div>
 
                           {/* Option B: UPI Scan (UI Placeholder Only — Coming Soon) */}
                           <div
                             aria-disabled="true"
-                            className="p-4 rounded-xl border border-dashed border-border bg-neutral-50/80 text-left space-y-2 opacity-75 cursor-not-allowed select-none"
+                            className="p-4 rounded-xl border border-dashed border-border bg-[#0D0B06] text-left space-y-2 opacity-75 cursor-not-allowed select-none"
                           >
                             <div className="flex items-center justify-between">
                               <div className="flex items-center gap-2">
@@ -1835,13 +1826,6 @@ export default function OrderMedicinesPage() {
                               QR code scanning is coming soon. Please use <strong>Pay Using UPI App</strong> to complete your payment.
                             </p>
                           </div>
-                        </div>
-
-                        <div className="flex items-start gap-2 p-2.5 rounded-lg bg-cream/70 border border-border text-[11px] text-muted">
-                          <Shield size={14} className="text-primary shrink-0 mt-0.5" />
-                          <span>
-                            Order remains in <strong>Payment Pending Verification</strong> until the backend verifies the actual received amount against your order total.
-                          </span>
                         </div>
                       </div>
                     )}
@@ -1924,7 +1908,7 @@ export default function OrderMedicinesPage() {
                           id="netbanking-select"
                           value={selectedBank}
                           onChange={e => setSelectedBank(e.target.value)}
-                          className="w-full px-3 py-2 text-sm border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary bg-white"
+                          className="w-full px-3 py-2 text-sm border border-[#6B5520] rounded-xl text-[#F5D46B] focus:outline-none focus:ring-1 focus:ring-primary bg-[#0D0B06]"
                         >
                           {BANKS.map(b => (
                             <option key={b} value={b}>{b}</option>

@@ -15,13 +15,25 @@ import java.util.Map;
 @Service
 public class JwtService {
 
-    @Value("${jwt.secret:mediloop-secure-jwt-secret-key-32bytes-minimum-length-2026!}")
+    @Value("${jwt.secret:}")
     private String jwtSecret;
 
     @Value("${jwt.expiration-ms:86400000}")
     private long expirationMs;
 
+    private volatile SecretKey ephemeralKey;
+
     private SecretKey getSigningKey() {
+        if (jwtSecret == null || jwtSecret.trim().isEmpty()) {
+            if (ephemeralKey == null) {
+                synchronized (this) {
+                    if (ephemeralKey == null) {
+                        ephemeralKey = Jwts.SIG.HS256.key().build();
+                    }
+                }
+            }
+            return ephemeralKey;
+        }
         byte[] keyBytes = jwtSecret.getBytes(StandardCharsets.UTF_8);
         if (keyBytes.length < 32) {
             byte[] padded = new byte[32];

@@ -50,7 +50,7 @@ export default function TopBar({ onMenuToggle }) {
   }
 
   return (
-    <header className="sticky top-0 z-40 bg-card border-b border-border shadow-sm flex items-center justify-between px-4 h-14 gap-3">
+    <header className="sticky top-0 z-40 bg-black border-b border-border shadow-sm flex items-center justify-between px-4 h-14 gap-3">
       {/* Logo / brand */}
       <div className="flex items-center gap-3 shrink-0">
         <button
@@ -77,7 +77,7 @@ export default function TopBar({ onMenuToggle }) {
               type="button"
               onClick={handleNextReminder}
               disabled={jumping}
-              className="ml-1 inline-flex items-center gap-1 text-[11px] font-bold text-primary hover:text-emerald-800 bg-white px-2 py-0.5 rounded-lg border border-border shadow-xs hover:border-primary transition-all disabled:opacity-50"
+              className="ml-1 inline-flex items-center gap-1 text-[11px] font-bold text-primary hover:text-[#F5D46B] bg-card px-2 py-0.5 rounded-lg border border-border shadow-xs hover:border-primary transition-all disabled:opacity-50"
               title="Jump clock to next scheduled dose"
             >
               <FastForward size={12} />

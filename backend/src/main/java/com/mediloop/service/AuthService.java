@@ -27,17 +27,20 @@ public class AuthService {
     private final AuditLogRepository auditLogRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final LoginAttemptService loginAttemptService;
 
     public AuthService(UserRepository userRepository,
                        OrderRepository orderRepository,
                        AuditLogRepository auditLogRepository,
                        PasswordEncoder passwordEncoder,
-                       JwtService jwtService) {
+                       JwtService jwtService,
+                       LoginAttemptService loginAttemptService) {
         this.userRepository = userRepository;
         this.orderRepository = orderRepository;
         this.auditLogRepository = auditLogRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.loginAttemptService = loginAttemptService;
     }
 
     @Transactional
@@ -45,8 +48,8 @@ public class AuthService {
         if (req.getEmail() == null || req.getEmail().trim().isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email address is required.");
         }
-        if (req.getPassword() == null || req.getPassword().length() < 6) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Password must be at least 6 characters.");
+        if (req.getPassword() == null || req.getPassword().length() < 8) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Password must be at least 8 characters.");
         }
         if (req.getName() == null || req.getName().trim().isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Name is required.");
@@ -84,23 +87,32 @@ public class AuthService {
         return new AuthResponse(token, UserDto.fromEntity(saved));
     }
 
-    @Transactional
+    @Transactional(noRollbackFor = ResponseStatusException.class)
     public AuthResponse loginCustomer(AuthRequest req) {
+        return loginCustomer(req, "unknown");
+    }
+
+    @Transactional(noRollbackFor = ResponseStatusException.class)
+    public AuthResponse loginCustomer(AuthRequest req, String clientIp) {
         if (req.getEmail() == null || req.getPassword() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email and password are required.");
         }
 
         String email = req.getEmail().trim().toLowerCase();
+        enforceBruteForceLimits(email, clientIp, "CUSTOMER");
+
         User user = userRepository.findByEmail(email).orElse(null);
 
         if (user == null || !passwordEncoder.matches(req.getPassword(), user.getPassword())) {
+            LoginAttemptService.BlockReason triggered = loginAttemptService.recordFailure(email, clientIp);
             auditLogRepository.save(new AuditLog(
                     user != null ? user.getId() : null,
                     user != null ? user.getName() : email,
                     "CUSTOMER", "LOGIN_FAILED",
                     user != null ? user.getId() : null, "FAILURE",
-                    "Failed customer login attempt for " + email
+                    "Failed customer login attempt for " + email + " from IP " + clientIp
             ));
+            logTriggeredBlock(triggered, email, clientIp, "CUSTOMER");
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password.");
         }
 
@@ -120,6 +132,7 @@ public class AuthService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Your account has been deactivated. Please contact support.");
         }
 
+        loginAttemptService.recordSuccess(email);
         user.setLastLoginAt(Instant.now());
         userRepository.save(user);
 
@@ -132,24 +145,33 @@ public class AuthService {
         return new AuthResponse(token, UserDto.fromEntity(user));
     }
 
-    @Transactional
+    @Transactional(noRollbackFor = ResponseStatusException.class)
     public AuthResponse loginAdmin(AuthRequest req) {
+        return loginAdmin(req, "unknown");
+    }
+
+    @Transactional(noRollbackFor = ResponseStatusException.class)
+    public AuthResponse loginAdmin(AuthRequest req, String clientIp) {
         if (req.getEmail() == null || req.getPassword() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email and password are required.");
         }
 
         String email = req.getEmail().trim().toLowerCase();
+        enforceBruteForceLimits(email, clientIp, "ADMIN");
+
         User user = userRepository.findByEmail(email).orElse(null);
 
         if (user == null || !passwordEncoder.matches(req.getPassword(), user.getPassword())) {
+            LoginAttemptService.BlockReason triggered = loginAttemptService.recordFailure(email, clientIp);
             auditLogRepository.save(new AuditLog(
                     user != null ? user.getId() : null,
                     user != null ? user.getName() : email,
                     "ADMIN", "ADMIN_LOGIN_FAILED",
                     user != null ? user.getId() : null, "FAILURE",
-                    "Failed administrator login attempt for " + email
+                    "Failed administrator login attempt for " + email + " from IP " + clientIp
             ));
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid administrator credentials.");
+            logTriggeredBlock(triggered, email, clientIp, "ADMIN");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password.");
         }
 
         if (!"ADMIN".equals(user.getRole())) {
@@ -164,6 +186,7 @@ public class AuthService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Administrator account is inactive.");
         }
 
+        loginAttemptService.recordSuccess(email);
         user.setLastLoginAt(Instant.now());
         userRepository.save(user);
 
@@ -211,6 +234,48 @@ public class AuthService {
                     null, "FAILURE", "Non-administrator attempted to access administrative resource."
             ));
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Administrator privileges required.");
+        }
+    }
+
+    private void enforceBruteForceLimits(String email, String clientIp, String portal) {
+        LoginAttemptService.BlockReason block = loginAttemptService.checkBlocked(email, clientIp);
+        if (block == LoginAttemptService.BlockReason.IP_RATE_LIMITED) {
+            auditLogRepository.save(new AuditLog(
+                    null, email, portal, "LOGIN_RATE_LIMITED",
+                    null, "BLOCKED", "Blocked login attempt from rate-limited IP: " + clientIp
+            ));
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
+                    "Too many login attempts from this network. Please try again later.");
+        }
+        if (block == LoginAttemptService.BlockReason.ACCOUNT_LOCKED) {
+            auditLogRepository.save(new AuditLog(
+                    null, email, portal, "LOGIN_LOCKED",
+                    null, "BLOCKED", "Blocked login attempt for temporarily locked account: " + email
+            ));
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
+                    "Too many failed login attempts. Please try again later.");
+        }
+        if (block == LoginAttemptService.BlockReason.PROGRESSIVE_DELAY) {
+            auditLogRepository.save(new AuditLog(
+                    null, email, portal, "LOGIN_RATE_LIMITED",
+                    null, "BLOCKED", "Progressive delay enforced for account: " + email
+            ));
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
+                    "Too many login attempts. Please wait a few seconds before trying again.");
+        }
+    }
+
+    private void logTriggeredBlock(LoginAttemptService.BlockReason triggered, String email, String clientIp, String portal) {
+        if (triggered == LoginAttemptService.BlockReason.ACCOUNT_LOCKED) {
+            auditLogRepository.save(new AuditLog(
+                    null, email, portal, "LOGIN_LOCKED",
+                    null, "BLOCKED", "Account temporarily locked after repeated failed login attempts: " + email
+            ));
+        } else if (triggered == LoginAttemptService.BlockReason.IP_RATE_LIMITED) {
+            auditLogRepository.save(new AuditLog(
+                    null, email, portal, "LOGIN_RATE_LIMITED",
+                    null, "BLOCKED", "Client IP rate-limited after repeated failed login attempts: " + clientIp
+            ));
         }
     }
 }

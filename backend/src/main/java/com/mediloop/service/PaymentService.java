@@ -21,6 +21,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -28,11 +29,18 @@ import java.util.stream.Collectors;
 @Transactional
 public class PaymentService {
 
+    private static final Set<String> ALLOWED_RECONCILE_STATUSES = Set.of(
+            "PAYMENT_SUCCESS",
+            "PAYMENT_FAILED",
+            "PAYMENT_CANCELLED",
+            "PAYMENT_REQUIRES_VERIFICATION"
+    );
+
     private final PaymentRepository paymentRepository;
     private final OrderRepository orderRepository;
     private final AuditLogRepository auditLogRepository;
 
-    @Value("${mediloop.upi.id:mediloop@upi}")
+    @Value("${mediloop.upi.id:}")
     private String recipientUpiId;
 
     @Value("${mediloop.upi.name:MediLoop AI}")
@@ -63,6 +71,10 @@ public class PaymentService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Cash on Delivery orders do not use UPI payment initiation.");
         }
+        if ("CARD".equalsIgnoreCase(order.getPaymentMethod())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Card payments are temporarily unavailable pending gateway integration.");
+        }
 
         // Prevent paying for already confirmed / paid orders
         if ("CONFIRMED".equalsIgnoreCase(order.getStatus()) ||
@@ -72,6 +84,10 @@ public class PaymentService {
         }
 
         // Backend DB is the single source of truth for the payable amount (BigDecimal precision)
+        if (recipientUpiId == null || recipientUpiId.trim().isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                    "Merchant UPI ID (MEDILOOP_UPI_ID) is not configured on the server.");
+        }
         if (order.getTotalAmount() == null || order.getTotalAmount() <= 0.0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Order total must be greater than zero.");
         }
@@ -307,6 +323,17 @@ public class PaymentService {
                     "Cash on Delivery orders do not accept UPI payment callbacks.");
         }
 
+        // Terminal state protection: never downgrade or mutate an already verified PAYMENT_SUCCESS transaction
+        if ("PAYMENT_SUCCESS".equalsIgnoreCase(payment.getPaymentStatus())) {
+            auditLogRepository.save(new AuditLog(
+                    customer.getId(), customer.getName(), customer.getRole(),
+                    "PAYMENT_CALLBACK_REPLAY_IGNORED", payment.getId(), "IGNORED",
+                    "Ignored replayed/delayed callback (reported status: " + dto.getStatus()
+                            + ") for already verified PAYMENT_SUCCESS TxnRef: " + dto.getTransactionReference()
+            ));
+            return mapToDto(payment);
+        }
+
         // 3. Set callback fields
         payment.setReturnedAt(Instant.now());
         payment.setRawCallbackData(dto.getRawData());
@@ -413,6 +440,13 @@ public class PaymentService {
      * Admin-only: manually reconcile a payment (mark success/failure/etc.).
      */
     public PaymentStatusDto adminReconcile(String paymentId, AdminPaymentReconcileDto dto, User admin) {
+        String targetStatus = dto.getNewStatus() != null ? dto.getNewStatus().trim().toUpperCase() : "";
+        if (!ALLOWED_RECONCILE_STATUSES.contains(targetStatus)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Invalid payment reconciliation status: " + dto.getNewStatus()
+                            + ". Allowed statuses: " + ALLOWED_RECONCILE_STATUSES);
+        }
+
         Payment payment = paymentRepository.findById(paymentId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
                         "Payment not found: " + paymentId));
@@ -422,8 +456,13 @@ public class PaymentService {
                     "Cash on Delivery orders must use the COD collection workflow, not UPI bank reconciliation.");
         }
 
+        if ("PAYMENT_SUCCESS".equalsIgnoreCase(payment.getPaymentStatus())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Cannot modify or downgrade an already verified PAYMENT_SUCCESS transaction.");
+        }
+
         String previousStatus = payment.getPaymentStatus();
-        payment.setPaymentStatus(dto.getNewStatus());
+        payment.setPaymentStatus(targetStatus);
         payment.setVerifiedAt(Instant.now());
         payment.setVerificationSource("ADMIN_MANUAL:" + admin.getName());
 
@@ -438,10 +477,10 @@ public class PaymentService {
         // Update order status based on reconciliation outcome
         Order order = orderRepository.findById(payment.getOrderId()).orElse(null);
         if (order != null) {
-            if ("PAYMENT_SUCCESS".equals(dto.getNewStatus())) {
+            if ("PAYMENT_SUCCESS".equals(targetStatus)) {
                 order.setStatus("CONFIRMED");
                 orderRepository.save(order);
-            } else if ("PAYMENT_FAILED".equals(dto.getNewStatus()) || "PAYMENT_CANCELLED".equals(dto.getNewStatus())) {
+            } else if ("PAYMENT_FAILED".equals(targetStatus) || "PAYMENT_CANCELLED".equals(targetStatus)) {
                 order.setStatus("PAYMENT_PENDING");
                 orderRepository.save(order);
             }
@@ -453,7 +492,7 @@ public class PaymentService {
         auditLogRepository.save(new AuditLog(
                 admin.getId(), admin.getName(), admin.getRole(),
                 "ADMIN_PAYMENT_RECONCILED", paymentId, "SUCCESS",
-                "Admin (" + admin.getName() + ") reconciled payment from " + previousStatus + " to: " + dto.getNewStatus()
+                "Admin (" + admin.getName() + ") reconciled payment from " + previousStatus + " to: " + targetStatus
                         + ". Reason: " + dto.getReason()
                         + (dto.getUpiTransactionId() != null ? ". UPI TxnId/UTR: " + dto.getUpiTransactionId() : "")
         ));

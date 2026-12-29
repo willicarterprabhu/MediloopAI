@@ -76,7 +76,7 @@ function PaymentStatusBadge({ status }) {
     case 'PAYMENT_FAILED':
       return <span className="badge bg-rose-100 text-rose-800 border border-rose-200">Failed</span>;
     case 'PAYMENT_CANCELLED':
-      return <span className="badge bg-neutral-100 text-neutral-700 border border-neutral-300">Cancelled</span>;
+      return <span className="badge bg-[#1F1D17] text-[#D6CCB2] border border-[#5A4719]">Cancelled</span>;
     default:
       return <span className="badge badge-neutral">{status}</span>;
   }
@@ -371,7 +371,7 @@ export default function AdminOrdersInventoryPage() {
                     onClick={() => setOrderStatusFilter(st)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
                       orderStatusFilter === st
-                        ? 'bg-primary text-white shadow-sm'
+                        ? 'bg-primary text-black font-semibold shadow-sm'
                         : 'bg-surface-alt text-muted hover:text-text'
                     }`}
                   >
@@ -530,7 +530,7 @@ export default function AdminOrdersInventoryPage() {
                     onClick={() => setPaymentStatusFilter(st.key)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
                       paymentStatusFilter === st.key
-                        ? 'bg-primary text-white shadow-sm'
+                        ? 'bg-primary text-black font-semibold shadow-sm'
                         : 'bg-surface-alt text-muted hover:text-text'
                     }`}
                   >
@@ -986,7 +986,7 @@ export default function AdminOrdersInventoryPage() {
         {/* ═══════════════════════════════════════════════════════════════════ */}
         {selectedPaymentForReconcile && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-            <div className="bg-surface rounded-2xl max-w-lg w-full border border-border shadow-2xl overflow-hidden flex flex-col bg-white">
+            <div className="bg-card rounded-2xl max-w-lg w-full border border-border shadow-2xl overflow-hidden flex flex-col">
               <div className="flex items-center justify-between p-5 border-b border-border bg-surface-alt">
                 <div>
                   <h3 className="text-base font-bold text-text">Reconcile UPI Payment</h3>
@@ -1108,7 +1108,7 @@ export default function AdminOrdersInventoryPage() {
         {/* ═══════════════════════════════════════════════════════════════════ */}
         {editingMedicine && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in">
-            <div className="bg-surface rounded-2xl max-w-sm w-full border border-border shadow-2xl overflow-hidden bg-white">
+            <div className="bg-card rounded-2xl max-w-sm w-full border border-border shadow-2xl overflow-hidden">
               <div className="flex items-center justify-between p-4 border-b border-border bg-surface-alt">
                 <h3 className="font-bold text-sm text-text">Adjust Stock Quantity</h3>
                 <button

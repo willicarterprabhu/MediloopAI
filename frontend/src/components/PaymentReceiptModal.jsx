@@ -223,18 +223,18 @@ export default function PaymentReceiptModal({ receipt, onClose }) {
               </div>
             )}
 
-            {!isCod && (
-              <>
-                <div className="flex justify-between items-center py-1 border-b border-border/50">
-                  <span className="text-muted">Beneficiary Name:</span>
-                  <span className="font-semibold text-text">{receipt.recipientName || 'MediLoop AI'}</span>
-                </div>
+            {!isCod && receipt.recipientName && (
+              <div className="flex justify-between items-center py-1 border-b border-border/50">
+                <span className="text-muted">Beneficiary Name:</span>
+                <span className="font-semibold text-text">{receipt.recipientName}</span>
+              </div>
+            )}
 
-                <div className="flex justify-between items-center py-1 border-b border-border/50">
-                  <span className="text-muted">Beneficiary UPI ID:</span>
-                  <span className="font-mono font-medium text-text">{receipt.recipientUpiId || 'mediloop@upi'}</span>
-                </div>
-              </>
+            {!isCod && receipt.recipientUpiId && (
+              <div className="flex justify-between items-center py-1 border-b border-border/50">
+                <span className="text-muted">Beneficiary UPI ID:</span>
+                <span className="font-mono font-medium text-text">{receipt.recipientUpiId}</span>
+              </div>
             )}
 
             {receipt.verificationSource && (

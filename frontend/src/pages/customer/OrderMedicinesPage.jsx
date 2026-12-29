@@ -1785,6 +1785,66 @@ export default function OrderMedicinesPage() {
 
                   {/* Method-Specific Form Fields */}
                   <div className="pt-3 border-t border-border">
+                    {paymentMethod === 'UPI' && (
+                      <div className="space-y-3 animate-fadeIn">
+                        <p className="text-xs font-semibold text-text">
+                          Choose UPI Payment Option
+                        </p>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {/* Option A: Pay Using UPI App */}
+                          <div
+                            role="button"
+                            tabIndex={0}
+                            onClick={() => {}}
+                            onKeyDown={() => {}}
+                            className="p-4 rounded-xl border border-primary bg-primary-light/70 ring-1 ring-primary text-left space-y-2 transition-all"
+                          >
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-2">
+                                <Smartphone size={18} className="text-primary" />
+                                <span className="font-bold text-sm text-text">Pay Using UPI App</span>
+                              </div>
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary text-white">
+                                Selected
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-text font-medium">
+                              Google Pay, PhonePe, Paytm, BHIM &amp; other compatible installed UPI apps
+                            </p>
+                            <p className="text-[11px] text-muted leading-relaxed">
+                              Uses Android&apos;s native UPI Intent chooser so your device lists compatible installed UPI applications.
+                            </p>
+                          </div>
+
+                          {/* Option B: UPI Scan (UI Placeholder Only — Coming Soon) */}
+                          <div
+                            aria-disabled="true"
+                            className="p-4 rounded-xl border border-dashed border-border bg-neutral-50/80 text-left space-y-2 opacity-75 cursor-not-allowed select-none"
+                          >
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-2">
+                                <QrCode size={18} className="text-muted" />
+                                <span className="font-bold text-sm text-text">UPI Scan</span>
+                              </div>
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                                Coming Soon
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-muted leading-relaxed">
+                              QR code scanning is coming soon. Please use <strong>Pay Using UPI App</strong> to complete your payment.
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-start gap-2 p-2.5 rounded-lg bg-cream/70 border border-border text-[11px] text-muted">
+                          <Shield size={14} className="text-primary shrink-0 mt-0.5" />
+                          <span>
+                            Order remains in <strong>Payment Pending Verification</strong> until the backend verifies the actual received amount against your order total.
+                          </span>
+                        </div>
+                      </div>
+                    )}
 
                     {paymentMethod === 'CARD' && (
                       <div className="space-y-3">
@@ -2075,9 +2135,13 @@ export default function OrderMedicinesPage() {
                     </p>
                   </div>
                 )}
-                <div className="sm:col-span-2 border-t border-border/80 pt-2 text-[11px] text-muted">
-                  <p>Beneficiary: <strong>MediLoop AI</strong> (mediloop@upi)</p>
-                </div>
+                {activeUpiPayment?.recipientUpiId && (
+                  <div className="sm:col-span-2 border-t border-border/80 pt-2 text-[11px] text-muted">
+                    <p>
+                      Beneficiary: <strong>{activeUpiPayment.recipientName || 'Merchant'}</strong> ({activeUpiPayment.recipientUpiId})
+                    </p>
+                  </div>
+                )}
               </div>
 
               {/* Explanatory security callout */}

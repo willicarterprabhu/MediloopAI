@@ -314,15 +314,14 @@ export default function MyOrdersPage() {
 
         {/* Status Banner */}
         <div
-          className={`p-3.5 rounded-xl text-xs sm:text-sm font-medium flex items-start gap-2.5 ${
-            isCancelled
+          className={`p-3.5 rounded-xl text-xs sm:text-sm font-medium flex items-start gap-2.5 ${isCancelled
               ? 'bg-rose-50 text-rose-800 border border-rose-200'
               : isDelivered
-              ? 'bg-success-bg text-success-text border border-emerald-200'
-              : isPaymentPending
-              ? 'bg-amber-50 text-amber-900 border border-amber-200'
-              : 'bg-primary-light text-primary border border-primary/20'
-          }`}
+                ? 'bg-success-bg text-success-text border border-emerald-200'
+                : isPaymentPending
+                  ? 'bg-amber-50 text-amber-900 border border-amber-200'
+                  : 'bg-primary-light text-primary border border-primary/20'
+            }`}
         >
           {isCancelled ? (
             <AlertCircle size={18} className="shrink-0 mt-0.5" />
@@ -353,18 +352,16 @@ export default function MyOrdersPage() {
                 return (
                   <div key={step.key} className="flex flex-col items-center z-10">
                     <div
-                      className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all shadow-sm ${
-                        isCompleted
+                      className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all shadow-sm ${isCompleted
                           ? 'bg-primary text-white ring-4 ring-white'
                           : 'bg-card border-2 border-border text-muted ring-4 ring-white'
-                      }`}
+                        }`}
                     >
                       {isCompleted ? <Check size={14} strokeWidth={3} /> : idx + 1}
                     </div>
                     <span
-                      className={`text-[11px] font-semibold mt-2 text-center whitespace-nowrap ${
-                        isCurrent ? 'text-primary' : isCompleted ? 'text-text' : 'text-muted'
-                      }`}
+                      className={`text-[11px] font-semibold mt-2 text-center whitespace-nowrap ${isCurrent ? 'text-primary' : isCompleted ? 'text-text' : 'text-muted'
+                        }`}
                     >
                       {step.label}
                     </span>
@@ -477,11 +474,10 @@ export default function MyOrdersPage() {
               aria-label={`Delete order ${order.id}`}
               data-testid={`delete-order-${order.id}`}
               title={deleteTooltip}
-              className={`btn btn-secondary text-xs py-1.5 px-3 flex items-center gap-1.5 transition-colors ${
-                canDeleteOrder
+              className={`btn btn-secondary text-xs py-1.5 px-3 flex items-center gap-1.5 transition-colors ${canDeleteOrder
                   ? 'text-rose-600 border-rose-200 hover:bg-rose-50'
                   : 'text-muted border-border bg-neutral-50 opacity-55 cursor-not-allowed'
-              }`}
+                }`}
             >
               <Trash2 size={14} />
               <span>Delete</span>

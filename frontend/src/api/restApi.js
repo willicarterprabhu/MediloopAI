@@ -18,8 +18,15 @@ import {
 } from './store';
 import { resolvePrescribedQuantity } from '../utils/pricingEngine.js';
 
-const API_BASE = '/api';
-const OCR_BASE_URL = '/ocr-api';
+const RAW_API_BASE = (import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || '')
+  .trim()
+  .replace(/\/+$/, '');
+const API_BASE = RAW_API_BASE
+  ? (RAW_API_BASE.endsWith('/api') ? RAW_API_BASE : `${RAW_API_BASE}/api`)
+  : '/api';
+
+const RAW_OCR_BASE = (import.meta.env.VITE_OCR_BASE_URL || '').trim().replace(/\/+$/, '');
+const OCR_BASE_URL = RAW_OCR_BASE || '/ocr-api';
 
 function getStoredToken() {
   // Strictly tab-isolated via sessionStorage — never falls back to shared localStorage
